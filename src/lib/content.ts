@@ -1,3 +1,5 @@
+const img = (name: string) => `${import.meta.env.BASE_URL}img/${name}`;
+
 export type Exhibit = {
   use: string;
   name: string;
@@ -15,7 +17,7 @@ export const exhibits: Exhibit[] = [
     description:
       "The real slice beside the colorized illustration, with findings set large enough to read from the jury box.",
     format: "30 × 40 in, print-ready file",
-    image: "/img/board.jpg",
+    image: img("board.jpg"),
     alt: "Sample trial board",
   },
   {
@@ -24,7 +26,7 @@ export const exhibits: Exhibit[] = [
     description:
       "The MRI itself with bone, disc, sac and nerves each in one color, and the injury in red.",
     format: "For boards, binders and slides",
-    image: "/img/mri_color.jpg",
+    image: img("mri_color.jpg"),
     alt: "Colorized sagittal MRI slice",
   },
   {
@@ -33,7 +35,7 @@ export const exhibits: Exhibit[] = [
     description:
       "A clean drawing of the spine traced from the scan, which an adjuster understands in five seconds.",
     format: "Letter size, PDF and PNG",
-    image: "/img/spine.svg",
+    image: img("spine.svg"),
     alt: "Flat anatomical drawing of the lumbar spine",
     light: true,
   },
