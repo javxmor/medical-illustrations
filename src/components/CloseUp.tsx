@@ -4,7 +4,7 @@ export function CloseUp() {
       <div className="wrap">
         <div className="zoom rise">
           <img
-            src="/img/closeup.svg"
+            src={`${import.meta.env.BASE_URL}img/closeup.svg`}
             alt="Close-up drawing of two lumbar discs bulging backward and touching the yellow nerve sac, with a red glow where they touch"
             loading="lazy"
           />
