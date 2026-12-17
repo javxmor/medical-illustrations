@@ -66,10 +66,10 @@ export function ScanSlider() {
             style={{ "--x": `${x}%` } as React.CSSProperties}
             onPointerMove={onPointerMove}
           >
-            <img src="/img/mri_raw.jpg" alt="Sagittal lumbar MRI as the radiologist sees it" loading="lazy" />
+            <img src={`${import.meta.env.BASE_URL}img/mri_raw.jpg`} alt="Sagittal lumbar MRI as the radiologist sees it" loading="lazy" />
             <img
               className="top"
-              src="/img/mri_color.jpg"
+              src={`${import.meta.env.BASE_URL}img/mri_color.jpg`}
               alt="The same slice with vertebrae, discs, nerve sac and two disc herniations colored"
               loading="lazy"
             />
