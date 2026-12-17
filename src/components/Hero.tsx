@@ -19,7 +19,7 @@ export function Hero() {
       </div>
       <figure className="art panel" style={{ margin: 0 }}>
         <img
-          src="/img/spine.svg"
+          src={`${import.meta.env.BASE_URL}img/spine.svg`}
           alt="Flat anatomical drawing of the lumbar spine traced from an MRI: vertebrae, discs, the nerve sac in yellow, and two discs bulging into the sac, marked in red"
         />
         <figcaption className="later">Traced from a public research MRI (SPIDER, CC BY 4.0)</figcaption>
