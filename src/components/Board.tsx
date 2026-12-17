@@ -36,7 +36,7 @@ export function Board() {
           <span className="dh" aria-hidden="true"><i>30 in</i></span>
           <div className="loupe-wrap" onPointerMove={move} onPointerDown={move} onPointerLeave={() => setOn(false)}>
             <img
-              src="/img/board.jpg"
+              src={`${import.meta.env.BASE_URL}img/board.jpg`}
               alt="Sample trial board: the unaltered sagittal MRI slice on the left with the findings, and the same slice colorized and labeled on the right"
               loading="lazy"
             />
