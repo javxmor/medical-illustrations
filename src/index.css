@@ -152,7 +152,7 @@ h2 b{font-weight:700;font-stretch:62%;letter-spacing:-.01em}
 .dh i{writing-mode:vertical-rl;padding:12px 0}
 .loupe-wrap{position:relative;aspect-ratio:4/3;background:#fff;cursor:none;box-shadow:0 50px 100px -40px rgba(24,32,39,.35)}
 .loupe-wrap img{width:100%;height:100%;object-fit:contain}
-.loupe{position:absolute;width:240px;height:240px;margin:-120px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.5);transition:opacity .3s,transform .45s var(--out);box-shadow:0 0 0 4px #fff,0 0 0 5px var(--sacd),0 24px 60px rgba(24,32,39,.35);background:#fff url(/img/board.jpg) no-repeat}
+.loupe{position:absolute;width:240px;height:240px;margin:-120px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.5);transition:opacity .3s,transform .45s var(--out);box-shadow:0 0 0 4px #fff,0 0 0 5px var(--sacd),0 24px 60px rgba(24,32,39,.35);background:#fff no-repeat}
 .loupe.on{opacity:1;transform:none}
 @media(hover:none){.loupe-wrap{cursor:auto}}
 @media(max-width:960px){.real-head{grid-template-columns:1fr;gap:0}.dims{padding:32px 34px 0 0}.dw{right:34px}.dh{top:32px}.loupe{width:150px;height:150px;margin:-75px}}
@@ -246,3 +246,18 @@ footer{color:var(--dim);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;padding-top:28px;padding-bottom:44px}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.intro{display:none}header{opacity:1}.rise,.later{opacity:1;transform:none}.art img{clip-path:none}h1 .ln>span{transform:none}.mark .bar,.mark .w span{transform:none}}
+
+/* concordance: scan to symptoms; the four links light up in order once */
+.conc .loupe-wrap{border:1px solid var(--line)}
+.chain{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:c}
+.chain li{position:relative;padding:28px 28px 0 0;counter-increment:c}
+.chain li::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--line)}
+.chain li::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--sacd);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease);transition-delay:calc(var(--i) * .55s)}
+.chain.on li::after{transform:none}
+.chain h3{margin:0 0 8px;font-size:20px;font-weight:600;font-stretch:85%;opacity:.35;transition:opacity .6s;transition-delay:calc(var(--i) * .55s + .3s)}
+.chain h3::before{content:counter(c) "  ";color:var(--sacd)}
+.chain p{margin:0;color:var(--dim);font-size:16px;max-width:22em}
+.chain.on h3{opacity:1}
+.conc .note{margin:48px 0 0;font-size:13px;color:var(--dim);max-width:60em}
+@media(max-width:900px){.chain{grid-template-columns:1fr 1fr;row-gap:32px}}
+@media(max-width:520px){.chain{grid-template-columns:1fr}}

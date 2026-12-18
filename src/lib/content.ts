@@ -30,6 +30,15 @@ export const exhibits: Exhibit[] = [
     alt: "Colorized sagittal MRI slice",
   },
   {
+    use: "For trial or mediation",
+    name: "Concordance board",
+    description:
+      "Links the MRI finding to the nerve root it reaches, where that nerve is felt, and the symptoms already charted in the records.",
+    format: "30 × 40 in, print-ready file",
+    image: img("concordance.jpg"),
+    alt: "Sample concordance board from the MRI finding to the symptoms",
+  },
+  {
     use: "For demand letters",
     name: "Anatomical drawing",
     description:
