@@ -4,6 +4,7 @@ import { Hero } from "@/components/Hero";
 import { ScanSlider } from "@/components/ScanSlider";
 import { CloseUp } from "@/components/CloseUp";
 import { Board } from "@/components/Board";
+import { Concordance } from "@/components/Concordance";
 import { Exhibits } from "@/components/Exhibits";
 import { Contact, Faq, Footer, Privacy, Process } from "@/components/Sections";
 
@@ -20,7 +21,7 @@ export default function App() {
         }),
       { threshold: 0.15 },
     );
-    document.querySelectorAll(".rise, #steps, .zoom").forEach((el) => io.observe(el));
+    document.querySelectorAll(".rise, #steps, #chain, .zoom").forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
@@ -32,6 +33,7 @@ export default function App() {
         <ScanSlider />
         <CloseUp />
         <Board />
+        <Concordance />
         <Exhibits />
         <Process />
         <Privacy />
