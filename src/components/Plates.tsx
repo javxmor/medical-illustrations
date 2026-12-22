@@ -1,68 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { plates, type Plate } from "@/lib/content";
+import { useRef } from "react";
+import { useViewer } from "./Viewer";
+import { plates } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
-
-type VTDocument = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
 
 /** Sideways rail of exhibits. A click grows the plate into a full-screen viewer with zoom. */
 export function Plates() {
   const railRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const paneRef = useRef<HTMLDivElement>(null);
-  const thumbs = useRef<Record<string, HTMLElement | null>>({});
   const drag = useRef({ x: 0, left: 0, on: false, moved: false });
-  const [open, setOpen] = useState<Plate | null>(null);
-  const [zoomed, setZoomed] = useState(false);
-
-  // the picture itself travels between the rail and the viewer
-  const morph = (plate: Plate, change: () => void, opening: boolean) => {
-    const doc = document as VTDocument, thumb = thumbs.current[plate.id];
-    if (!doc.startViewTransition || prefersReducedMotion() || !thumb) return change();
-    if (opening) thumb.style.viewTransitionName = "plate";
-    const vt = doc.startViewTransition(() => {
-      thumb.style.viewTransitionName = opening ? "" : "plate";
-      flushSync(change);
-    });
-    vt.finished.finally(() => (thumb.style.viewTransitionName = ""));
-  };
-
-  const show = (plate: Plate) => {
-    if (drag.current.moved) return;
-    morph(plate, () => {
-      flushSync(() => setOpen(plate));
-      dialogRef.current?.showModal();
-    }, true);
-  };
-  const close = () => {
-    if (!open) return;
-    morph(open, () => {
-      dialogRef.current?.close();
-      setOpen(null);
-      setZoomed(false);
-    }, false);
-  };
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("locked", !!open);
-  }, [open]);
-
-  const toggleZoom = (e: React.MouseEvent) => {
-    const pane = paneRef.current!;
-    const g = pane.getBoundingClientRect();
-    const fx = (e.clientX - g.left) / g.width, fy = (e.clientY - g.top) / g.height;
-    flushSync(() => setZoomed(!zoomed));
-    pane.scrollLeft = fx * (pane.scrollWidth - pane.clientWidth);
-    pane.scrollTop = fy * (pane.scrollHeight - pane.clientHeight);
-  };
-
-  // with a mouse the enlarged plate follows the pointer; with a finger it scrolls
-  const look = (e: React.PointerEvent) => {
-    if (!zoomed || e.pointerType !== "mouse") return;
-    const pane = paneRef.current!, g = pane.getBoundingClientRect();
-    pane.scrollLeft = ((e.clientX - g.left) / g.width) * (pane.scrollWidth - pane.clientWidth);
-    pane.scrollTop = ((e.clientY - g.top) / g.height) * (pane.scrollHeight - pane.clientHeight);
-  };
+  const { show, viewer, thumbRef } = useViewer();
 
   const by = (dir: number) => {
     const rail = railRef.current!, card = rail.firstElementChild as HTMLElement;
@@ -107,12 +52,10 @@ export function Plates() {
       >
         {plates.map((p) => (
           <article key={p.id}>
-            <button className="thumb" onClick={() => show(p)} aria-label={`Open ${p.name}`}
+            <button className="thumb" onClick={() => drag.current.moved || show(p)} aria-label={`Open ${p.name}`}
               onKeyDown={() => (drag.current.moved = false)}>
               <img
-                ref={(el) => {
-                  thumbs.current[p.id] = el;
-                }}
+                ref={thumbRef(p.id)}
                 src={p.thumb}
                 alt={p.alt}
                 loading="lazy"
@@ -126,34 +69,7 @@ export function Plates() {
         ))}
       </div>
 
-      <dialog
-        ref={dialogRef}
-        className="viewer"
-        aria-label={open?.name}
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
-      >
-        {open && (
-          <>
-            <div className="viewer-bar">
-              <strong>{open.name}</strong>
-              <button onClick={close}>Close</button>
-            </div>
-            {open.video ? (
-              <div className="pane">
-                <video src={open.video} poster={open.image} controls autoPlay muted playsInline style={{ viewTransitionName: "plate" }} />
-              </div>
-            ) : (
-              <div className={zoomed ? "pane zoomed" : "pane"} ref={paneRef} onPointerMove={look}>
-                <img src={open.image} alt={open.alt} onClick={toggleZoom} style={{ viewTransitionName: "plate" }} />
-              </div>
-            )}
-            <small>{open.source}</small>
-          </>
-        )}
-      </dialog>
+      {viewer}
     </section>
   );
 }
