@@ -20,6 +20,8 @@ export type Plate = {
   image: string;
   thumb: string;
   video?: string;
+  /** a second board for the same study, shown behind a switch in the viewer */
+  symptoms?: { image: string; alt: string; source: string };
 };
 
 const plate = (file: string) => ({ image: asset(`plates/${file}.webp`), thumb: asset(`plates/${file}-s.webp`) });
@@ -38,7 +40,7 @@ export const plates: Plate[] = [
     name: "MRI to symptoms",
     text: "Links the disc to the nerve it reaches, where that nerve is felt, and what the records say.",
     source:
-      "Public MRI, SPIDER study 44, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.",
+      "Public MRI, SPIDER study 120, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.",
     alt: "Board in four columns: MRI finding at L5-S1, the left S1 nerve root, the skin area it serves, and matching entries from the records",
     ...plate("symptoms"),
   },
@@ -62,6 +64,40 @@ export const plates: Plate[] = [
     thumb: asset("plates/animation.webp"),
     video: asset("film/sample.mp4"),
   },
+];
+
+export type Case = Plate & { level: string; finding: string; crop: string };
+
+const caseOf = (study: number, level: string, finding: string, side?: string, root?: string): Case => ({
+  id: `case-${study}`,
+  level,
+  finding,
+  name: level,
+  text: finding,
+  source: `Public MRI, SPIDER study ${study}, CC BY 4.0. Findings reproduce the dataset's grading.`,
+  alt: `Three-step board for a public MRI with disc herniation at ${level}`,
+  image: asset(`cases/${study}.webp`),
+  thumb: asset(`cases/${study}-crop.webp`),
+  crop: asset(`cases/${study}-crop.webp`),
+  symptoms: root
+    ? {
+        image: asset(`cases/${study}-symptoms.webp`),
+        alt: `Board linking the ${level} herniation to the ${side} ${root} nerve root, its skin area and sample records`,
+        source: `Public MRI, SPIDER study ${study}, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.`,
+      }
+    : undefined,
+});
+
+/** Approved cases from the 0.2.2 gallery. Symptom boards only where the usual root for that level is shown. */
+export const cases: Case[] = [
+  caseOf(106, "L3-L4", "Disc herniation, disc space narrowing", "right", "L4"),
+  caseOf(12, "L4-L5", "Disc herniation, disc space narrowing"),
+  caseOf(57, "L4-L5", "Disc herniation"),
+  caseOf(98, "L4-L5 and L5-S1", "Two disc herniations", "right", "S1"),
+  caseOf(89, "L5-S1", "Disc herniation, disc space narrowing", "right", "S1"),
+  caseOf(120, "L5-S1", "Disc herniation, disc space narrowing", "left", "S1"),
+  caseOf(75, "L5-S1", "Disc herniation, disc space narrowing"),
+  caseOf(45, "L5-S1", "Disc herniation, disc space narrowing"),
 ];
 
 export const steps: [string, string][] = [

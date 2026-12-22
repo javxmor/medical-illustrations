@@ -170,6 +170,33 @@ h1>span:nth-child(2)>span{transition-delay:.07s}h1>span:nth-child(3)>span{transi
 ::view-transition-group(plate){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,0,.1,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 
+/* cases: strips that open under the pointer */
+.cases{padding:clamp(90px,11vw,180px) 0}
+.strips{display:flex;gap:8px;margin-top:clamp(36px,5vw,72px);padding:0 12px}
+.strips button{all:unset;min-width:0;cursor:pointer;flex:1 1 0;display:block;transition:flex-grow .8s var(--out)}
+.strips button[data-on=true]{flex-grow:5.4}
+.strips button:focus-visible .shot{outline:2px solid var(--disc);outline-offset:3px}
+.shot{display:block;height:min(68svh,660px);overflow:hidden;border-radius:6px;background:var(--mist)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:75% 50%}
+.label{display:block;position:relative;height:64px;margin-top:14px;white-space:nowrap;font-size:16px;line-height:1.35}
+.label strong{display:block;font-size:20px;letter-spacing:-.015em;opacity:0;transition:opacity .3s}
+.label>span{color:var(--dim);opacity:0;transition:opacity .3s}
+[data-on=true]>.label strong,[data-on=true]>.label>span{opacity:1;transition-delay:.18s}
+.switch{display:flex;gap:4px;margin:0 auto 0 28px;padding:4px;background:var(--mist);border-radius:4px}
+.viewer-bar .switch button{height:38px;padding:0 16px;background:none;color:var(--ink)}
+.viewer-bar .switch button[aria-pressed=true]{background:var(--paper)}
+@media(max-width:899px){
+  .strips{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:0 20px;gap:12px;scrollbar-width:none}
+  .strips::-webkit-scrollbar{display:none}
+  .strips button,.strips button[data-on=true]{flex:none;width:72vw;scroll-snap-align:start}
+  .shot{height:auto;aspect-ratio:923/1070}
+  .label{height:auto;white-space:normal}
+  .label strong,.label>span{opacity:1}
+  .viewer-bar{gap:10px;font-size:17px}
+  .switch{margin:0}
+  .viewer-bar .switch button{padding:0 10px;font-size:14px}
+}
+
 /* process */
 .process{padding:clamp(90px,11vw,180px) 0;background:var(--paper)}
 .process h2{max-width:12em}
