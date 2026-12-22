@@ -1,40 +1,17 @@
-import { useEffect } from "react";
-import { IntroAndHeader } from "@/components/IntroAndHeader";
-import { Hero } from "@/components/Hero";
-import { ScanSlider } from "@/components/ScanSlider";
-import { CloseUp } from "@/components/CloseUp";
+import { Header } from "@/components/Header";
+import { Story } from "@/components/Story";
 import { Board } from "@/components/Board";
-import { Concordance } from "@/components/Concordance";
-import { Exhibits } from "@/components/Exhibits";
+import { Plates } from "@/components/Plates";
 import { Contact, Faq, Footer, Privacy, Process } from "@/components/Sections";
 
 export default function App() {
-  // reveal on scroll: elements marked .rise (and the steps and close-up) get .on once seen
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add("on");
-            io.unobserve(e.target);
-          }
-        }),
-      { threshold: 0.15 },
-    );
-    document.querySelectorAll(".rise, #steps, #chain, .zoom").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
   return (
     <>
-      <IntroAndHeader />
-      <main id="top">
-        <Hero />
-        <ScanSlider />
-        <CloseUp />
+      <Header />
+      <main>
+        <Story />
         <Board />
-        <Concordance />
-        <Exhibits />
+        <Plates />
         <Process />
         <Privacy />
         <Faq />

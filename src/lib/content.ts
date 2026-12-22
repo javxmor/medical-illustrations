@@ -1,59 +1,80 @@
-const img = (name: string) => `${import.meta.env.BASE_URL}img/${name}`;
+export const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 
-export type Exhibit = {
-  use: string;
+/** Colors of the plates' own key. The whole site takes its palette from here. */
+export const key = [
+  { name: "Bone", color: "#CDBEA2" },
+  { name: "Disc, outer ring", color: "#3A6BB0" },
+  { name: "Disc core", color: "#E09A7E" },
+  { name: "Nerve sac", color: "#B1B0F3" },
+  { name: "Nerve roots", color: "#EFC869" },
+  { name: "Compressed", color: "#DC1F28" },
+];
+
+export type Plate = {
+  id: string;
   name: string;
-  description: string;
-  format: string;
-  image: string;
+  text: string;
+  /** what the sample is made of; always shown next to it */
+  source: string;
   alt: string;
-  light?: boolean;
+  image: string;
+  thumb: string;
+  video?: string;
 };
 
-export const exhibits: Exhibit[] = [
+const plate = (file: string) => ({ image: asset(`plates/${file}.webp`), thumb: asset(`plates/${file}-s.webp`) });
+
+export const plates: Plate[] = [
   {
-    use: "For trial",
-    name: "Trial board",
-    description:
-      "The real slice beside the colorized illustration, with findings set large enough to read from the jury box.",
-    format: "30 × 40 in, print-ready file",
-    image: img("board.jpg"),
-    alt: "Sample trial board",
+    id: "three-steps",
+    name: "Three-step board",
+    text: "The untouched MRI, the same image in color, and a close-up of the injured level.",
+    source: "Public MRI, SPIDER study 10, CC BY 4.0. Findings reproduce the dataset's grading.",
+    alt: "Board in three steps: unaltered sagittal MRI, the same image colorized, and a close-up of two herniated discs pressing on the nerve sac",
+    ...plate("three-steps-10"),
   },
   {
-    use: "For trial or mediation",
-    name: "Colorized slice",
-    description:
-      "The MRI itself with bone, disc, sac and nerves each in one color, and the injury in red.",
-    format: "For boards, binders and slides",
-    image: img("mri_color.jpg"),
-    alt: "Colorized sagittal MRI slice",
+    id: "symptoms",
+    name: "MRI to symptoms",
+    text: "Links the disc to the nerve it reaches, where that nerve is felt, and what the records say.",
+    source:
+      "Public MRI, SPIDER study 44, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.",
+    alt: "Board in four columns: MRI finding at L5-S1, the left S1 nerve root, the skin area it serves, and matching entries from the records",
+    ...plate("symptoms"),
   },
   {
-    use: "For trial or mediation",
-    name: "Concordance board",
-    description:
-      "Links the MRI finding to the nerve root it reaches, where that nerve is felt, and the symptoms already charted in the records.",
-    format: "30 × 40 in, print-ready file",
-    image: img("concordance.jpg"),
-    alt: "Sample concordance board from the MRI finding to the symptoms",
+    id: "cross-section",
+    name: "Cross-section",
+    text: "The same disc seen from above, with the muscles and vessels around it.",
+    source:
+      "Public MRI, NCI Imaging Data Commons MSB-02291, CC BY 4.0. No radiology report is published for it; the level was marked by hand for this sample.",
+    alt: "Axial MRI slice in color, with a close-up of the L5-S1 disc pressing on the nerve sac",
+    ...plate("cross-section"),
   },
   {
-    use: "For demand letters",
-    name: "Anatomical drawing",
-    description:
-      "A clean drawing of the spine traced from the scan, which an adjuster understands in five seconds.",
-    format: "Letter size, PDF and PNG",
-    image: img("spine.svg"),
-    alt: "Flat anatomical drawing of the lumbar spine",
-    light: true,
+    id: "animation",
+    name: "3D animation",
+    text: "Thirty-six seconds, from the scan to the leg, for a courtroom screen or a mediation.",
+    source:
+      "Built from SPIDER study 44, CC BY 4.0. Side and record entries are illustrative. Leg anatomy: Z-Anatomy, CC BY-SA 4.0.",
+    alt: "Still from the animation: a 3D lumbar spine growing out of the MRI slice",
+    image: asset("plates/animation.webp"),
+    thumb: asset("plates/animation.webp"),
+    video: asset("film/sample.mp4"),
   },
+];
+
+export const steps: [string, string][] = [
+  ["Send the study", "The MRI and the radiologist's report, the way your firm already shares records."],
+  ["We trace", "Anatomy is traced on the key slices and colored for people who have never read a scan."],
+  ["Physician review", "A physician checks every label against the report."],
+  ["You approve", "You review a proof. Then you get the print-ready file."],
 ];
 
 export const questions: [string, string][] = [
   [
     "Is the illustration an interpretation of the MRI?",
-    "No. The outlines follow the anatomy visible on the slice, and every finding is copied from the reading radiologist's report. We add color so a lay audience can see what the report already says.",
+    "No. The outlines follow the anatomy visible on the slice, and every finding is copied from the reading radiologist's report. Color lets a lay audience see what the report already says.",
   ],
   [
     "Who prepares the exhibits?",
@@ -65,17 +86,7 @@ export const questions: [string, string][] = [
   ],
   [
     "Can we print it with our usual vendor?",
-    "Yes. We deliver a print-ready file sized for a 30 by 40 inch board, so your firm keeps using the print shop it already trusts.",
+    "Yes. The file is sized for a 30 by 40 inch board, so your firm keeps the print shop it already trusts.",
   ],
-  [
-    "What does it cost?",
-    "We quote per case, depending on the number of levels and views. Send the trial date and the report and we reply with a quote.",
-  ],
-];
-
-export const steps: [string, string][] = [
-  ["Send the study", "The MRI images and the radiologist's report, the same way your firm already shares medical records."],
-  ["We trace", "The anatomy is traced on the key slices and colored for a lay audience."],
-  ["Physician review", "A physician checks every label against the report."],
-  ["You approve", "You review the proof. We deliver the print-ready file."],
+  ["What does it cost?", "We quote per case, depending on the number of levels and views."],
 ];
