@@ -40,7 +40,7 @@ small{font-size:13px;line-height:1.5;color:var(--dim)}
 .roll{display:block;height:1.25em;line-height:1.25em;overflow:hidden}
 .roll span{display:block;transition:transform .5s var(--ease)}
 .roll span::after{content:attr(data-t);display:block}
-.btn:hover .roll span,.btn:focus-visible .roll span{transform:translateY(-100%)}
+.btn:hover .roll span,.btn:focus-visible .roll span{transform:translateY(-50%)}
 
 /* intro and header */
 .intro{position:fixed;inset:0;z-index:60;background:var(--page);display:grid;place-items:center;transition:background-color .6s}
@@ -304,7 +304,9 @@ h1>span:nth-child(2)>span{transition-delay:.07s}h1>span:nth-child(3)>span{transi
 .contact p{margin-top:24px;font-size:20px;line-height:1.5;max-width:22em}
 .contact form{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;align-content:start}
 .contact label{display:grid;gap:4px;font-size:15px}
+.contact p+p{margin-top:12px;font-size:17px;opacity:.85}
 .contact .full{grid-column:1/-1}
+.contact .trap{position:absolute;left:-9999px;width:1px;height:1px}
 .contact input,.contact select{height:52px;border:0;border-bottom:1px solid rgba(255,255,255,.55);border-radius:0;background:transparent;color:#fff;font:500 19px/1 Archivo,sans-serif;padding:0}
 .contact input:focus,.contact select:focus{outline:0;border-bottom:2px solid #fff}
 .contact option{color:var(--ink)}
