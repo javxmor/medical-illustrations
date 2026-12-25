@@ -355,7 +355,7 @@ export function Story() {
             <span><span>visible.</span></span>
           </h1>
           <div className="hero-foot">
-            <p>Trial exhibits drawn on your client's own MRI, in the radiologist's words, prepared by a physician.</p>
+            <p>Trial exhibits drawn on your client's own MRI, in the radiologist's words, checked against the report.</p>
             <Btn href="#contact" label="Request a quote" />
           </div>
         </div>

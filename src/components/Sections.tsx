@@ -1,6 +1,46 @@
 import { useState, type FormEvent } from "react";
 import { Btn } from "./Btn";
-import { FORM_KEY, questions } from "@/lib/content";
+import { FORM_KEY, questions, study } from "@/lib/content";
+
+export function Method() {
+  return (
+    <section className="method" id="method">
+      <div className="wrap">
+        <h2>Method and sources</h2>
+        <div className="says">
+          <p>
+            Our software draws each exhibit from the patient's own MRI. It finds the anatomy with a model that has been
+            used in peer-reviewed spine research.
+          </p>
+          <p>
+            A physician trained in Mexico (not licensed in the U.S.) reviews every exhibit against the MRI and the
+            radiologist's report before delivery.
+          </p>
+        </div>
+        <div className="notes">
+          <div>
+            <h3>A study that used the model</h3>
+            <p>
+              {study.cite} <em>{study.journal}</em>, {study.issue}.{" "}
+              <a href={`https://doi.org/${study.doi}`} target="_blank" rel="noreferrer">doi.org/{study.doi}</a>
+            </p>
+            <p>
+              We run a lighter version of that model. The study did not test our software or our exhibits. Attorneys can
+              ask us for the model's name and full references.
+            </p>
+          </div>
+          <div>
+            <h3>What an exhibit is</h3>
+            <p>
+              An illustration, not a diagnosis. The injury is marked from the radiologist's report, and your expert
+              should review each exhibit before it is used.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Privacy() {
   return (
@@ -16,7 +56,7 @@ export function Privacy() {
         </div>
         <div className="cols">
           <p>
-            Identifiers are removed on arrival. Tracing, review and export all happen offline, on that one machine. No
+            Identifiers are removed on arrival. Drawing, review and export all happen offline, on that one machine. No
             cloud storage, no outside AI service and no subcontractor receives your client's images.
           </p>
           <p>

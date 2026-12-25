@@ -102,8 +102,8 @@ export const cases: Case[] = [
 
 export const steps: [string, string][] = [
   ["Send the study", "The MRI and the radiologist's report, the way your firm already shares records."],
-  ["We trace", "Anatomy is traced on the key slices and colored for people who have never read a scan."],
-  ["Physician review", "A physician checks every label against the report."],
+  ["We draw", "Our software outlines the anatomy on the key slices and colors it for people who have never read a scan."],
+  ["We check", "Every label is reviewed against the MRI and the report before you see it."],
   ["You approve", "You review a proof. Then you get the file, ready to print."],
 ];
 
@@ -114,7 +114,7 @@ export const questions: [string, string][] = [
   ],
   [
     "Who prepares the exhibits?",
-    "A physician prepares each case and checks every label against the report before you receive the proof.",
+    "Our software draws them from your client's MRI. A physician trained in Mexico (not licensed in the U.S.) reviews every exhibit against the MRI and the radiologist's report before you receive the proof.",
   ],
   [
     "How do you protect my client's records?",
@@ -126,6 +126,14 @@ export const questions: [string, string][] = [
   ],
   ["What does it cost?", "We quote per case, depending on the number of levels and views."],
 ];
+
+/** Published research that used the same anatomy model. It did not test our software or our exhibits. */
+export const study = {
+  cite: "Connolly JA, et al. Structural Remodeling of the Lumbar Spine Following Non-Surgical Spinal Decompression: An Automated MRI Study.",
+  journal: "Journal of Functional Morphology and Kinesiology",
+  issue: "2026;11(4)",
+  doi: "10.3390/jfmk11040390",
+};
 
 /** Public key of the form service (web3forms.com). It stands in for the address that gets the quote requests. */
 export const FORM_KEY = "d3da7337-1618-4e1d-9325-953325e38964";
