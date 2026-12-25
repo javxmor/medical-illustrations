@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Btn } from "./Btn";
-import { questions } from "@/lib/content";
+import { FORM_KEY, questions } from "@/lib/content";
 
 export function Privacy() {
   return (
@@ -47,22 +47,40 @@ export function Faq() {
   );
 }
 
+const NOT_SENT = "It was not sent. Please check your connection and try again.";
+
 export function Contact() {
-  const [sent, setSent] = useState("");
+  const [state, setState] = useState<"" | "sending" | "sent" | "failed">("");
+  const said = { "": "", sending: "Sending…", sent: "Sent. We will reply to your email.", failed: NOT_SENT }[state];
+
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (state === "sending") return;
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    data.append("access_key", FORM_KEY);
+    data.append("subject", `Quote request: ${data.get("need")}`);
+    data.append("from_name", "Lamina website");
+    setState("sending");
+    try {
+      const reply = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
+      const ok = reply.ok && (await reply.json()).success === true;
+      setState(ok ? "sent" : "failed");
+      if (ok) form.reset();
+    } catch {
+      setState("failed");
+    }
+  };
+
   return (
     <section className="contact" id="contact">
       <div className="wrap">
         <div>
           <h2>Have a trial coming up?</h2>
           <p>Tell us the date and the levels involved. We reply with a quote for that case.</p>
+          <p>Please leave client names and medical records out of this form.</p>
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            // TODO: connect to a form backend before launch
-            setSent("This form is not connected yet, so nothing was sent.");
-          }}
-        >
+        <form onSubmit={send}>
           <label>Name<input name="name" autoComplete="name" required /></label>
           <label>Firm<input name="firm" autoComplete="organization" /></label>
           <label>Email<input name="email" type="email" autoComplete="email" required /></label>
@@ -75,10 +93,12 @@ export function Contact() {
               <option>Not sure yet</option>
             </select>
           </label>
-          <label className="full">Trial date or deadline<input name="deadline" /></label>
+          <label>Trial date or deadline<input name="deadline" /></label>
+          <label>Spine levels<input name="levels" /></label>
+          <input className="trap" type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <div className="full send">
             <Btn type="submit" label="Request a quote" />
-            <span role="status">{sent}</span>
+            <span role="status">{said}</span>
           </div>
         </form>
       </div>
