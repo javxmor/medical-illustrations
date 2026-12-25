@@ -55,7 +55,7 @@ small{font-size:13px;line-height:1.5;color:var(--dim)}
 @keyframes up{from{transform:translateY(115%)}}
 header{position:fixed;inset:0 0 auto;z-index:30;height:80px;padding:0 12px 0 var(--gut);display:flex;align-items:center;gap:34px;opacity:0;transition:transform .5s var(--ease),opacity .5s}
 .ready header{opacity:1}
-header.hide{transform:translateY(-110%)}
+header.hide{transform:translateY(calc(-100% - 24px))}
 .logo{gap:.2em;font-size:27px;text-decoration:none;margin-right:auto;padding:.08em 0}
 .logo b{width:.13em;height:.8em;background:var(--disc);border-radius:.03em}
 .logo.ghost{visibility:hidden}
