@@ -1,25 +1,6 @@
 import { useState } from "react";
 import { Btn } from "./Btn";
-import { questions, steps } from "@/lib/content";
-
-export function Process() {
-  return (
-    <section className="process" id="process">
-      <div className="wrap">
-        <h2>Four steps, one proof you approve.</h2>
-        <ol>
-          {steps.map(([title, text], i) => (
-            <li key={title}>
-              <span>{i + 1}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
+import { questions } from "@/lib/content";
 
 export function Privacy() {
   return (
@@ -109,7 +90,7 @@ export function Footer() {
   return (
     <footer>
       <div className="wrap">
-        <span>Lamina is a working name.</span>
+        <span>Lamina. Medical exhibits for trial.</span>
         <span>
           Samples use public research data only: SPIDER (van der Graaf et al., Scientific Data 2024) and NCI Imaging Data
           Commons, CC BY 4.0. 3D leg anatomy: Z-Anatomy, CC BY-SA 4.0, based on BodyParts3D, © The Database Center for

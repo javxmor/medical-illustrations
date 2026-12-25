@@ -3,10 +3,12 @@ import { Btn } from "./Btn";
 import { asset, key } from "@/lib/content";
 import { clamp, lerp, prefersReducedMotion, seg } from "@/lib/motion";
 
-const FRAMES = 105;
+const FRAMES = 120;
+const CUT = 60; // frame where the spine starts to open
 const SLICE_RATIO = 1500 / 2520; // width / height of the slice images
-const FILM_RATIO = 1280 / 556;
 const BODY_RATIO = 930 / 1500;
+/** The first film frame shows a 112 mm square of the slice, centered here, so 3D starts exactly on the picture. */
+const FILM_START = { x: 0.56, y: 0.765, side: 112 / (1500 / 9) };
 
 /** Where each chapter starts, as a fraction of the pinned scroll. */
 const STARTS = [0, 0.1, 0.25, 0.41, 0.61, 0.8];
@@ -28,12 +30,12 @@ const chapters = [
   {
     title: "Then it stands up in 3D.",
     text: "Vertebrae, discs and nerve sac are modeled from that same MRI.",
-    source: "Bones, discs and sac built from the same public MRI. Herniation and nerve root drawn for explanation.",
+    source: "Bones, discs and sac built from the same public MRI. Herniation and nerve roots drawn for explanation.",
   },
   {
     title: "Now a juror can see why it hurts.",
     text: "The soft core pushes through a tear in the disc and presses on the S1 nerve root.",
-    source: "Level and bones from this MRI. Side, disc layers and herniation drawn for explanation.",
+    source: "Level and bones from this MRI. Side, disc layers, herniation and nerve roots drawn for explanation.",
   },
   {
     title: "And where it is felt.",
@@ -62,17 +64,17 @@ function camera(r: Rect, ratio: number, cx: number, cy: number, visible: number,
 
 /**
  * One scan followed all the way: grey MRI, color, the injured level, 3D, the opened disc, the leg.
- * The section is pinned and scroll drives a single picture frame and the camera inside it.
+ * The section is pinned and scroll drives the camera. The slice lives in a frame; the 3D and the leg stand free on the page.
  */
 export function Story() {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
+  const sliceRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   const greyRef = useRef<HTMLImageElement>(null);
   const colorRef = useRef<HTMLImageElement>(null);
   const colorClipRef = useRef<HTMLDivElement>(null);
   const filmRef = useRef<HTMLCanvasElement>(null);
-  const bodyBgRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLImageElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const wipe = useRef(100); // position of the divider in the first screen, in % of the frame
@@ -86,51 +88,70 @@ export function Story() {
     const film = filmRef.current!, ctx = film.getContext("2d")!;
     const reduce = prefersReducedMotion();
     const frames: HTMLImageElement[] = [];
-    let raf = 0, p = -1, lastFrame = "";
+    let raf = 0, p = -1, shown: HTMLImageElement | null = null;
 
     const loadFrames = () => {
       if (frames.length) return;
+      const folder = stage.clientWidth < 900 ? "film/s" : "film";
       for (let i = 0; i < FRAMES; i++) {
         const im = new Image();
         im.decoding = "async";
         im.onload = () => p > 0.36 && request();
-        im.src = asset(`film/${String(i).padStart(3, "0")}.webp`);
+        im.src = asset(`${folder}/${String(i).padStart(3, "0")}.webp`);
         frames.push(im);
       }
     };
 
     const target = () => clamp(-section.getBoundingClientRect().top / (section.offsetHeight - stage.offsetHeight), 0, 1);
 
+    // room left for the picture above each chapter's words on a phone
+    let room: number[] = [];
+    const measure = () => {
+      room = [...stage.querySelectorAll<HTMLElement>(".hero, .chapter")].map(
+        (el) => stage.clientHeight - 64 - el.offsetHeight - 40,
+      );
+      request();
+    };
+
     const draw = () => {
       const W = stage.clientWidth, H = stage.clientHeight, narrow = W < 900;
-      const top = narrow ? 72 : 80, edge = 12;
+      const top = narrow ? 64 : 80, edge = 12;
 
-      let hero: Rect, wide: Rect, film3d: Rect;
+      let hero: Rect, wide: Rect, scene: Rect, square: Rect;
       if (narrow) {
-        const w = W - edge * 2, h = Math.min(H * 0.5, w * 1.25);
-        hero = wide = { x: edge, y: top, w, h };
-        const fh = Math.min(h, w / 1.12);
-        film3d = { x: edge, y: top + (h - fh) / 2, w, h: fh };
+        // on a phone the picture runs edge to edge and takes all the room the words leave
+        let h = room[0];
+        for (let i = 1; i < room.length; i++) {
+          // it shrinks before longer words arrive and grows after they leave
+          const from = STARTS[i] - (room[i] < room[i - 1] ? 0.04 : 0);
+          h = lerp(h, room[i], seg(p, from, from + 0.04));
+        }
+        hero = wide = { x: 0, y: top, w: W, h };
+        scene = { x: 0, y: 0, w: W, h: top + h };
+        const side = Math.max(W, scene.h);
+        square = { x: (W - side) / 2, y: (scene.h - side) / 2, w: side, h: side };
       } else {
         const h = H - top - edge, w0 = Math.min(h * 0.66, W * 0.4);
         hero = { x: W - edge - w0, y: top, w: w0, h };
         const left = clamp(W * 0.35, 340, 620), w = W - edge - left;
         wide = { x: left, y: top, w, h };
-        const fh = Math.min(h, w / 1.45);
-        film3d = { x: left, y: top + (h - fh) / 2, w, h: fh };
+        const side = Math.min(H, (W - left) * 1.15);
+        square = { x: left + (W - left - side) / 2, y: (H - side) / 2, w: side, h: side };
+        const x = Math.min(left, square.x);
+        scene = { x, y: 0, w: W - x, h: H };
       }
 
-      const zoom = seg(p, 0.25, 0.36), toFilm = seg(p, 0.4, 0.45), toBody = seg(p, 0.795, 0.845);
-      let r = mix(hero, wide, zoom);
-      r = mix(r, film3d, toFilm);
-      r = mix(r, wide, toBody);
-      mediaRef.current!.style.clipPath =
-        `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px round 10px)`;
+      const zoom = seg(p, 0.25, 0.36), toFilm = seg(p, 0.4, 0.43), toBody = seg(p, 0.805, 0.845);
+      const r = mix(hero, wide, zoom);
+      const slice = sliceRef.current!, gone = seg(p, 0.415, 0.455);
+      slice.style.opacity = String(1 - gone);
+      slice.style.visibility = gone < 1 ? "visible" : "hidden";
+      slice.style.clipPath =
+        `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px round ${narrow ? 0 : 10}px)`;
 
       // the slice: whole spine first, then in on L5-S1
-      const c = camera(r, SLICE_RATIO, lerp(0.5, 0.56, zoom), lerp(0.5, 0.765, zoom), lerp(0.94, narrow ? 0.34 : 0.4, zoom) - seg(p, 0.36, 0.45) * 0.04);
+      const c = camera(r, SLICE_RATIO, lerp(0.5, 0.56, zoom), lerp(narrow ? 0.66 : 0.5, 0.765, zoom), lerp(0.94, narrow ? 0.34 : 0.4, zoom) - seg(p, 0.36, 0.45) * 0.04);
       for (const im of [greyRef.current!, colorRef.current!]) {
-        im.style.visibility = toFilm < 1 ? "visible" : "hidden";
         im.style.width = `${c.w}px`;
         im.style.height = `${c.h}px`;
         im.style.transform = `translate3d(${c.left}px, ${c.top}px, 0)`;
@@ -146,39 +167,36 @@ export function Story() {
       stage.style.setProperty("--fw", `${r.w}px`);
       stage.style.setProperty("--fh", `${r.h}px`);
 
-      // the film: one canvas scrubbed by scroll
+      // the film: one canvas scrubbed by scroll, lifting off the slice at the slice's own place and size
       if (p > 0.12) loadFrames();
-      film.style.opacity = String(toFilm);
-      film.style.visibility = toFilm > 0 && toBody < 1 ? "visible" : "hidden";
+      const box = sceneRef.current!;
+      box.style.visibility = toFilm > 0 ? "visible" : "hidden";
+      box.style.width = `${scene.w}px`;
+      box.style.height = `${scene.h}px`;
+      box.style.transform = `translate3d(${scene.x}px, ${scene.y}px, 0)`;
+      film.style.opacity = String(toFilm * (1 - seg(p, 0.79, 0.825)));
       if (toFilm > 0 && toBody < 1) {
-        const t = p < 0.61 ? lerp(0, 52, seg(p, 0.43, 0.61, true)) : lerp(52, FRAMES - 1, seg(p, 0.61, 0.79, true));
+        const t = p < 0.61 ? lerp(0, CUT, seg(p, 0.425, 0.61, true)) : lerp(CUT, FRAMES - 1, seg(p, 0.61, 0.78, true));
         let i = Math.round(t);
         while (i > 0 && !(frames[i]?.complete && frames[i].naturalWidth)) i--;
         const im = frames[i];
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const cw = Math.round(r.w * dpr), ch = Math.round(r.h * dpr);
-        const cx = lerp(0.5, 0.6, seg(t, 50, 57));
-        const stamp = `${i}|${cw}|${ch}|${cx.toFixed(3)}`;
-        if (im?.naturalWidth && stamp !== lastFrame) {
-          lastFrame = stamp;
-          if (film.width !== cw || film.height !== ch) {
-            film.width = cw;
-            film.height = ch;
-          }
-          const f = camera({ x: 0, y: 0, w: cw, h: ch }, FILM_RATIO, cx, 0.5, 1);
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(im, f.left, f.top, f.w, f.h);
+        if (im?.naturalWidth && im !== shown) {
+          shown = im;
+          if (film.width !== im.naturalWidth) film.width = film.height = im.naturalWidth;
+          ctx.drawImage(im, 0, 0);
         }
-        film.style.width = `${r.w}px`;
-        film.style.height = `${r.h}px`;
-        film.style.transform = `translate3d(${r.x}px, ${r.y}px, 0)`;
+        const side = FILM_START.side * c.w;
+        const start = { x: c.left + FILM_START.x * c.w - side / 2, y: c.top + FILM_START.y * c.h - side / 2, w: side, h: side };
+        const f = mix(start, square, seg(t, 0, 24));
+        film.style.width = film.style.height = `${f.w}px`;
+        film.style.transform = `translate3d(${f.x - scene.x}px, ${f.y - scene.y}px, 0)`;
       }
 
       // the leg: the camera follows the nerve down
-      bodyBgRef.current!.style.opacity = String(toBody);
       const down = seg(p, 0.845, 0.985);
-      const b = camera(r, BODY_RATIO, lerp(0.49, 0.42, down), lerp(0.25, 0.76, down), lerp(0.5, 0.52, down), false);
+      const b = camera({ x: 0, y: 0, w: scene.w, h: scene.h }, BODY_RATIO, lerp(0.49, 0.42, down), lerp(0.25, 0.76, down), lerp(0.5, 0.52, down), false);
       const body = bodyRef.current!;
+      body.style.opacity = String(toBody);
       body.style.width = `${b.w}px`;
       body.style.height = `${b.h}px`;
       body.style.transform = `translate3d(${b.left}px, ${b.top}px, 0)`;
@@ -202,9 +220,10 @@ export function Story() {
     };
     redraw.current = request;
     window.addEventListener("scroll", request, { passive: true });
-    const ro = new ResizeObserver(request);
+    const ro = new ResizeObserver(measure);
     ro.observe(stage);
-    request();
+    document.fonts?.ready.then(measure);
+    measure();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", request);
@@ -247,18 +266,20 @@ export function Story() {
   return (
     <section className="story" id="top" ref={sectionRef}>
       <div className="stage" ref={stageRef} data-chapter={chapter}>
-        <div className="media" ref={mediaRef}>
-          <img ref={greyRef} src={asset("img/slice-mri.webp")} alt="Side view of a lumbar spine MRI, in greys" />
-          <div className="color-clip" ref={colorClipRef}>
-            <img
-              ref={colorRef}
-              src={asset("img/slice-color.webp")}
-              alt="The same MRI slice with bone, discs, nerve sac and nerve roots in color, and red where the L5-S1 disc presses on the sac"
-            />
+        <div className="media">
+          <div className="slice" ref={sliceRef}>
+            <img ref={greyRef} src={asset("img/slice-mri.webp")} alt="Side view of a lumbar spine MRI, in greys" />
+            <div className="color-clip" ref={colorClipRef}>
+              <img
+                ref={colorRef}
+                src={asset("img/slice-color.webp")}
+                alt="The same MRI slice with bone, discs, nerve sac and nerve roots in color, and red where the L5-S1 disc presses on the sac"
+              />
+            </div>
           </div>
-          <canvas ref={filmRef} aria-hidden="true" />
-          <div className="body-bg" ref={bodyBgRef}>
-            <img ref={bodyRef} src={asset("img/body.webp")} alt="Legs seen from behind with the S1 nerve in gold and its skin area shaded" />
+          <div className="scene" ref={sceneRef}>
+            <canvas ref={filmRef} role="img" aria-label="The spine from that MRI in 3D, turning and opening at L5-S1 to show the disc pressing on the S1 root" />
+            <img ref={bodyRef} src={asset("img/leg.webp")} alt="Legs seen from behind with the S1 nerve in gold and its skin area shaded" />
           </div>
         </div>
 
