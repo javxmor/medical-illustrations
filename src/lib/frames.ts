@@ -1,0 +1,89 @@
+type Picture = ImageBitmap | HTMLImageElement;
+const STEP = 12; // one frame in every STEP stays decoded, as a stand-in anywhere in the sequence
+const width = (p: Picture) => ("naturalWidth" in p ? p.naturalWidth : p.width);
+
+/**
+ * A film scrubbed by scroll. A worker decodes the frames around the current one, so drawing never waits for a
+ * picture to be decoded, and the rest stay compressed so a phone does not run out of memory.
+ */
+export function createFrames(urls: string[], onReady: () => void) {
+  const have = new Map<number, Picture>();
+  let worker: Worker | null = null;
+  let keep = new Set<number>();
+  let center = -1;
+
+  // browsers without module workers or createImageBitmap: plain images, decoded ahead by the browser
+  const plain = () => {
+    worker?.terminate();
+    worker = null;
+    keep = new Set(urls.keys());
+    urls.forEach((url, i) => {
+      if (have.has(i)) return;
+      const im = new Image();
+      im.src = url;
+      im.decode().then(() => {
+        have.set(i, im);
+        onReady();
+      }, () => undefined);
+    });
+  };
+
+  try {
+    if (typeof createImageBitmap !== "function") throw new Error("no createImageBitmap");
+    worker = new Worker(new URL("./frames.worker.ts", import.meta.url), { type: "module" });
+    worker.onerror = plain;
+    worker.onmessage = ({ data }: MessageEvent<{ i: number; bitmap: ImageBitmap | null }>) => {
+      if (!data.bitmap) return plain();
+      if (!keep.has(data.i) || have.has(data.i)) return data.bitmap.close();
+      have.set(data.i, data.bitmap);
+      onReady();
+    };
+    worker.postMessage({ urls: urls.map((u) => new URL(u, location.href).href) });
+  } catch {
+    plain();
+  }
+
+  const want = (list: number[]) => {
+    if (!worker) return;
+    keep = new Set(list);
+    have.forEach((p, i) => {
+      if (keep.has(i)) return;
+      (p as ImageBitmap).close();
+      have.delete(i);
+    });
+    worker.postMessage({ wanted: list.filter((i) => !have.has(i)) });
+  };
+
+  return {
+    /** The decoded frame closest to i, and a request for the ones the reader is heading to. */
+    at(i: number): Picture | null {
+      if (i !== center) {
+        const dir = i >= center ? 1 : -1;
+        center = i;
+        const list: number[] = [];
+        for (let k = 0; k <= 14; k++) list.push(i + k * dir);
+        for (let k = 1; k <= 5; k++) list.push(i - k * dir);
+        for (let k = 0; k < urls.length; k += STEP) list.push(k);
+        want([...new Set(list)].filter((k) => k >= 0 && k < urls.length));
+      }
+      for (let k = 0; k < urls.length; k++) {
+        const p = have.get(i - k) ?? have.get(i + k);
+        if (p) return p;
+      }
+      return null;
+    },
+    /** Frees the decoded frames while the film is far from the screen. */
+    rest() {
+      if (center < 0) return;
+      center = -1;
+      want([]);
+    },
+    stop() {
+      want([]);
+      worker?.terminate();
+    },
+    width,
+  };
+}
+
+export type Frames = ReturnType<typeof createFrames>;
