@@ -52,7 +52,7 @@ export function Plates() {
       >
         {plates.map((p) => (
           <article key={p.id}>
-            <button className="thumb" onClick={() => drag.current.moved || show(p)} aria-label={`Open ${p.name}`}
+            <button className={p.id === "symptoms" ? "thumb whole" : "thumb"} onClick={() => drag.current.moved || show(p)} aria-label={`Open ${p.name}`}
               onKeyDown={() => (drag.current.moved = false)}>
               <img
                 ref={thumbRef(p.id)}

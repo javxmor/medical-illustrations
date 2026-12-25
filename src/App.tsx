@@ -3,7 +3,9 @@ import { Story } from "@/components/Story";
 import { Board } from "@/components/Board";
 import { Cases } from "@/components/Cases";
 import { Plates } from "@/components/Plates";
-import { Contact, Faq, Footer, Privacy, Process } from "@/components/Sections";
+import { Contact, Faq, Footer, Privacy } from "@/components/Sections";
+import { Process } from "@/components/Process";
+import { Spine } from "@/components/Spine";
 
 export default function App() {
   return (
@@ -17,6 +19,7 @@ export default function App() {
         <Process />
         <Privacy />
         <Faq />
+        <Spine />
         <Contact />
       </main>
       <Footer />

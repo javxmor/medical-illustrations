@@ -101,16 +101,30 @@ export function Story() {
 
     const target = () => clamp(-section.getBoundingClientRect().top / (section.offsetHeight - stage.offsetHeight), 0, 1);
 
+    // room left for the picture above each chapter's words on a phone
+    let room: number[] = [];
+    const measure = () => {
+      room = [...stage.querySelectorAll<HTMLElement>(".hero, .chapter")].map(
+        (el) => stage.clientHeight - 64 - el.offsetHeight - 40,
+      );
+      lastFrame = "";
+      request();
+    };
+
     const draw = () => {
       const W = stage.clientWidth, H = stage.clientHeight, narrow = W < 900;
-      const top = narrow ? 72 : 80, edge = 12;
+      const top = narrow ? 64 : 80, edge = 12;
 
       let hero: Rect, wide: Rect, film3d: Rect;
       if (narrow) {
-        const w = W - edge * 2, h = Math.min(H * 0.5, w * 1.25);
-        hero = wide = { x: edge, y: top, w, h };
-        const fh = Math.min(h, w / 1.12);
-        film3d = { x: edge, y: top + (h - fh) / 2, w, h: fh };
+        // on a phone the picture runs edge to edge and takes all the room the words leave
+        let h = room[0];
+        for (let i = 1; i < room.length; i++) {
+          // it shrinks before longer words arrive and grows after they leave
+          const from = STARTS[i] - (room[i] < room[i - 1] ? 0.04 : 0);
+          h = lerp(h, room[i], seg(p, from, from + 0.04));
+        }
+        hero = wide = film3d = { x: 0, y: top, w: W, h };
       } else {
         const h = H - top - edge, w0 = Math.min(h * 0.66, W * 0.4);
         hero = { x: W - edge - w0, y: top, w: w0, h };
@@ -125,10 +139,10 @@ export function Story() {
       r = mix(r, film3d, toFilm);
       r = mix(r, wide, toBody);
       mediaRef.current!.style.clipPath =
-        `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px round 10px)`;
+        `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px round ${narrow ? 0 : 10}px)`;
 
       // the slice: whole spine first, then in on L5-S1
-      const c = camera(r, SLICE_RATIO, lerp(0.5, 0.56, zoom), lerp(0.5, 0.765, zoom), lerp(0.94, narrow ? 0.34 : 0.4, zoom) - seg(p, 0.36, 0.45) * 0.04);
+      const c = camera(r, SLICE_RATIO, lerp(0.5, 0.56, zoom), lerp(narrow ? 0.66 : 0.5, 0.765, zoom), lerp(0.94, narrow ? 0.34 : 0.4, zoom) - seg(p, 0.36, 0.45) * 0.04);
       for (const im of [greyRef.current!, colorRef.current!]) {
         im.style.visibility = toFilm < 1 ? "visible" : "hidden";
         im.style.width = `${c.w}px`;
@@ -202,9 +216,10 @@ export function Story() {
     };
     redraw.current = request;
     window.addEventListener("scroll", request, { passive: true });
-    const ro = new ResizeObserver(request);
+    const ro = new ResizeObserver(measure);
     ro.observe(stage);
-    request();
+    document.fonts?.ready.then(measure);
+    measure();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", request);

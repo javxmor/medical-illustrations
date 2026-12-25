@@ -24,7 +24,7 @@ export type Plate = {
   symptoms?: { image: string; alt: string; source: string };
 };
 
-const plate = (file: string) => ({ image: asset(`plates/${file}.webp`), thumb: asset(`plates/${file}-s.webp`) });
+const plate = (file: string, thumb = `plates/${file}-c.webp`) => ({ image: asset(`plates/${file}.webp`), thumb: asset(thumb) });
 
 export const plates: Plate[] = [
   {
@@ -42,7 +42,7 @@ export const plates: Plate[] = [
     source:
       "Public MRI, SPIDER study 120, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.",
     alt: "Board in four columns: MRI finding at L5-S1, the left S1 nerve root, the skin area it serves, and matching entries from the records",
-    ...plate("symptoms"),
+    ...plate("symptoms", "img/body.webp"),
   },
   {
     id: "cross-section",
@@ -61,7 +61,7 @@ export const plates: Plate[] = [
       "Built from SPIDER study 44, CC BY 4.0. Side and record entries are illustrative. Leg anatomy: Z-Anatomy, CC BY-SA 4.0.",
     alt: "Still from the animation: a 3D lumbar spine growing out of the MRI slice",
     image: asset("plates/animation.webp"),
-    thumb: asset("plates/animation.webp"),
+    thumb: asset("plates/animation-c.webp"),
     video: asset("film/sample.mp4"),
   },
 ];
