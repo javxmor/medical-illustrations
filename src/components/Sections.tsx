@@ -100,7 +100,7 @@ export function Contact() {
     const data = new FormData(form);
     data.append("access_key", FORM_KEY);
     data.append("subject", `Quote request: ${data.get("need")}`);
-    data.append("from_name", "Lamina website");
+    data.append("from_name", "Midline Exhibits website");
     setState("sending");
     try {
       const reply = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
@@ -150,7 +150,7 @@ export function Footer() {
   return (
     <footer>
       <div className="wrap">
-        <span>Lamina. Medical exhibits for trial.</span>
+        <span>Midline Exhibits. Medical exhibits for trial.</span>
         <span>
           Samples use public research data only: SPIDER (van der Graaf et al., Scientific Data 2024) and NCI Imaging Data
           Commons, CC BY 4.0. 3D leg anatomy: Z-Anatomy, CC BY-SA 4.0, based on BodyParts3D, © The Database Center for
