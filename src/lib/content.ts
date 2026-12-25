@@ -128,4 +128,4 @@ export const questions: [string, string][] = [
 ];
 
 /** Public key of the form service (web3forms.com). It stands in for the address that gets the quote requests. */
-export const FORM_KEY = "";
+export const FORM_KEY = "d3da7337-1618-4e1d-9325-953325e38964";
