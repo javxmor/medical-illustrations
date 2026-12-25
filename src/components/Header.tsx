@@ -4,7 +4,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const seen = () => {
   try {
-    return sessionStorage.getItem("lamina-intro") === "1";
+    return sessionStorage.getItem("midline-intro") === "1";
   } catch {
     return false;
   }
@@ -32,7 +32,7 @@ export function Header() {
         }
         setIntro("out");
         try {
-          sessionStorage.setItem("lamina-intro", "1");
+          sessionStorage.setItem("midline-intro", "1");
         } catch {
           /* storage unavailable */
         }
@@ -65,8 +65,8 @@ export function Header() {
           <div className="mark" ref={markRef}>
             <b />
             <span>
-              {"Lamina".split("").map((c, i) => (
-                <i key={i} style={{ "--i": i } as React.CSSProperties}>{c}</i>
+              {[..."Midline", "\u00a0", ..."Exhibits"].map((c, i) => (
+                <i key={i} className={i > 7 ? "thin" : undefined} style={{ "--i": i } as React.CSSProperties}>{c}</i>
               ))}
             </span>
           </div>
@@ -75,7 +75,7 @@ export function Header() {
       <header className={hidden ? "hide" : undefined}>
         <a className={intro === "gone" ? "logo" : "logo ghost"} ref={logoRef} href="#top">
           <b />
-          <span>Lamina</span>
+          <span>Midline<em> Exhibits</em></span>
         </a>
         <nav>
           <a href="#plates">Exhibits</a>
