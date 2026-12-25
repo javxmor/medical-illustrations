@@ -32,7 +32,7 @@ export function Process() {
                 <b key={name} style={{ left: `${x}%`, top: `${y}%` }}>{name}</b>
               ))}
             </div>
-            <img className="proof" src={asset("plates/three-steps-l.webp")} alt="" loading="lazy" />
+            <img className="proof" src={asset("plates/three-steps-m.webp")} alt="" loading="lazy" />
           </div>
           <ol ref={listRef}>
             {steps.map(([title, text], i) => (

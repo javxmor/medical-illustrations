@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useViewer } from "./Viewer";
 import { asset, type Plate } from "@/lib/content";
-import { clamp, lerp, prefersReducedMotion, seg } from "@/lib/motion";
+import { TAU, clamp, ease, lerp, prefersReducedMotion, seg } from "@/lib/motion";
 
 const board: Plate = {
   id: "board-44",
@@ -26,7 +26,7 @@ export function Board() {
   useEffect(() => {
     const section = sectionRef.current!, stage = stageRef.current!, sheet = sheetRef.current!;
     const still = prefersReducedMotion();
-    let raf = 0, p = -1;
+    let raf = 0, p = -1, last = 0, size = 0, stale = true;
 
     const draw = () => {
       const W = stage.clientWidth, H = stage.clientHeight, narrow = W < 900;
@@ -43,15 +43,19 @@ export function Board() {
       const w = w0 * (w1 / w0) ** t; // even zoom, not even pixels
       const k = (w0 - w) / (w0 - w1);
       const cx = lerp(W / 2, x1 + fx * w1, k), cy = lerp(H / 2, y1 + fy * w1 * 0.75, k);
-      sheet.style.width = `${w}px`;
-      sheet.style.transform = `translate3d(${cx - fx * w}px, ${cy - fy * w * 0.75}px, 0)`;
+      // laid out at its final size; scroll only scales it
+      if (size !== w1) sheet.style.width = `${(size = w1)}px`;
+      sheet.style.transform = `translate3d(${cx - fx * w}px, ${cy - fy * w * 0.75}px, 0) scale(${w / w1})`;
       stage.dataset.on = String(p > 0.68);
     };
-    const tick = () => {
+    const tick = (now: number) => {
       raf = 0;
       const t = still ? 1 : clamp(-section.getBoundingClientRect().top / (section.offsetHeight - stage.offsetHeight), 0, 1);
-      p = p < 0 || still ? t : p + (t - p) * 0.2;
+      if (t === p && !stale) return;
+      stale = false;
+      p = p < 0 || still ? t : ease(p, t, last ? now - last : 16, TAU);
       if (Math.abs(t - p) < 0.0004) p = t;
+      last = p === t ? 0 : now;
       draw();
       if (p !== t) request();
     };
@@ -59,12 +63,29 @@ export function Board() {
       if (!raf) raf = requestAnimationFrame(tick);
     };
     window.addEventListener("scroll", request, { passive: true });
-    const ro = new ResizeObserver(request);
+    const ro = new ResizeObserver(() => {
+      stale = true;
+      request();
+    });
     ro.observe(stage);
+    // decoded ahead of time, so its arrival does not hold the scroll
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        sheet.querySelectorAll("img").forEach((im) => {
+          im.loading = "eager";
+          im.decode().catch(() => undefined);
+        });
+      },
+      { rootMargin: "200% 0px" },
+    );
+    near.observe(section);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", request);
       ro.disconnect();
+      near.disconnect();
     };
   }, []);
 
@@ -72,7 +93,12 @@ export function Board() {
     <section className="board" ref={sectionRef}>
       <div className="board-stage" ref={stageRef}>
         <button className="sheet" ref={sheetRef} onClick={() => show(board)} aria-label="Open the board">
-          <img ref={thumbRef(board.id)} src={board.image} width={4000} height={3000} alt={board.alt} />
+          <picture>
+            <source media="(max-width: 899px)" srcSet={asset("plates/three-steps-m.webp")} />
+            <img ref={thumbRef(board.id)} src={board.image} loading="lazy" decoding="async" alt={board.alt} />
+          </picture>
+          {/* on a phone the board is lighter, and only the close-up it opens on comes in full detail */}
+          <img className="zoom" src={asset("plates/three-steps-zoom.webp")} loading="lazy" decoding="async" alt="" />
           <span className="dim wide" aria-hidden="true">40 in</span>
           <span className="dim tall" aria-hidden="true">30 in</span>
         </button>

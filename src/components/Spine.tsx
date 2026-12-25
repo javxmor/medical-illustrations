@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/content";
-import { clamp, prefersReducedMotion } from "@/lib/motion";
+import { createFrames, type Frames } from "@/lib/frames";
+import { TAU, clamp, ease, prefersReducedMotion } from "@/lib/motion";
 
 const FRAMES = 56;
 
@@ -12,40 +13,38 @@ export function Spine() {
     const el = ref.current!, canvas = el.firstElementChild as HTMLCanvasElement;
     const ctx = canvas.getContext("2d")!;
     const still = prefersReducedMotion();
-    const frames: HTMLImageElement[] = [];
-    let raf = 0, p = -1, shown: HTMLImageElement | null = null;
+    let frames: Frames | null = null;
+    let raf = 0, p = -1, last = 0, slack = 0, shown: unknown = null;
 
     const load = () => {
       const folder = innerWidth < 900 ? "roll/s" : "roll";
-      for (let i = 0; i < FRAMES; i++) {
-        const im = new Image();
-        im.decoding = "async";
-        im.onload = request;
-        if (!still || i === FRAMES - 1) im.src = asset(`${folder}/${String(i).padStart(3, "0")}.webp`);
-        frames.push(im);
-      }
+      const all = Array.from({ length: FRAMES }, (_, i) => asset(`${folder}/${String(i).padStart(3, "0")}.webp`));
+      frames = createFrames(still ? all.slice(-1) : all, request);
+      request();
     };
-    const ready = (im?: HTMLImageElement) => !!im?.complete && im.naturalWidth > 0;
 
-    const draw = () => {
+    const draw = (now: number) => {
       raf = 0;
       const r = el.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > innerHeight + 50) return;
+      if (r.bottom < -innerHeight || r.top > innerHeight * 2) {
+        frames?.rest();
+        shown = null;
+        return;
+      }
       const t = still ? 1 : clamp((innerHeight - r.top) / (innerHeight * 0.5 + r.height * 0.75), 0, 1);
-      p = p < 0 || still ? t : p + (t - p) * 0.16;
+      p = p < 0 || still ? t : ease(p, t, last ? now - last : 16, TAU);
       if (Math.abs(t - p) < 0.001) p = t;
-      canvas.style.transform = `translate3d(${-(canvas.offsetWidth - el.clientWidth) * p}px, 0, 0)`;
-      const i = Math.round(p * (FRAMES - 1));
-      // the closest frame that has already arrived
-      let k = 0;
-      while (k < FRAMES && !ready(frames[i - k]) && !ready(frames[i + k])) k++;
-      const im = ready(frames[i - k]) ? frames[i - k] : frames[i + k];
+      last = p === t ? 0 : now;
+      canvas.style.transform = `translate3d(${-slack * p}px, 0, 0)`;
+      const im = frames?.at(still ? 0 : Math.round(p * (FRAMES - 1)));
       if (im && im !== shown) {
         shown = im;
-        if (canvas.width !== im.naturalWidth) {
-          canvas.width = im.naturalWidth;
-          canvas.height = im.naturalHeight;
+        const w = frames!.width(im);
+        if (canvas.width !== w) {
+          canvas.width = w;
+          canvas.height = im.height;
         }
+        ctx.globalCompositeOperation = "copy";
         ctx.drawImage(im, 0, 0);
       }
       if (p !== t) request();
@@ -64,13 +63,17 @@ export function Spine() {
     );
     near.observe(el);
     window.addEventListener("scroll", request, { passive: true });
-    const ro = new ResizeObserver(request);
+    const ro = new ResizeObserver(() => {
+      slack = canvas.offsetWidth - el.clientWidth;
+      request();
+    });
     ro.observe(el);
     return () => {
       cancelAnimationFrame(raf);
       near.disconnect();
       window.removeEventListener("scroll", request);
       ro.disconnect();
+      frames?.stop();
     };
   }, []);
 
