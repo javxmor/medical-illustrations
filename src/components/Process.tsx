@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { asset, steps } from "@/lib/content";
 
 /** Vertebra names over the picture, in % of its frame. */
-const labels: [string, number, number][] = [["L4", 25, 20], ["L5", 26, 50], ["S1", 47, 68]];
+const labels: [string, number, number][] = [["L4", 28, 23], ["L5", 29, 57], ["S1", 52.5, 77.5]];
 
 /** One picture that advances with the steps: scan, traced, labeled, printed. */
 export function Process() {

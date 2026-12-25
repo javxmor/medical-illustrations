@@ -104,7 +104,7 @@ export const steps: [string, string][] = [
   ["Send the study", "The MRI and the radiologist's report, the way your firm already shares records."],
   ["We trace", "Anatomy is traced on the key slices and colored for people who have never read a scan."],
   ["Physician review", "A physician checks every label against the report."],
-  ["You approve", "You review a proof. Then you get the print-ready file."],
+  ["You approve", "You review a proof. Then you get the file, ready to print."],
 ];
 
 export const questions: [string, string][] = [
