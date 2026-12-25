@@ -40,7 +40,7 @@ small{font-size:13px;line-height:1.5;color:var(--dim)}
 .roll{display:block;height:1.25em;line-height:1.25em;overflow:hidden}
 .roll span{display:block;transition:transform .5s var(--ease)}
 .roll span::after{content:attr(data-t);display:block}
-.btn:hover .roll span,.btn:focus-visible .roll span{transform:translateY(-100%)}
+.btn:hover .roll span,.btn:focus-visible .roll span{transform:translateY(-50%)}
 
 /* intro and header */
 .intro{position:fixed;inset:0;z-index:60;background:var(--page);display:grid;place-items:center;transition:background-color .6s}
