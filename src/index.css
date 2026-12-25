@@ -75,7 +75,7 @@ header::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;backgroun
 .slice,.color-clip{position:absolute;inset:0}
 .slice{background:var(--mist)}
 .scene{position:absolute;left:0;top:0;overflow:hidden;visibility:hidden}
-.scene canvas{position:absolute;left:0;top:0;opacity:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
+.scene canvas{position:absolute;left:0;top:0;opacity:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent),linear-gradient(transparent,#000 7%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent),linear-gradient(transparent,#000 7%);mask-composite:intersect}
 .scene img{opacity:0}
 .handle{position:absolute;left:0;top:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none;opacity:0}
 .handle i{position:absolute;top:50%;left:50%;width:14px;height:72px;margin:-36px 0 0 -7px;background:#fff;border-radius:3px;box-shadow:0 6px 24px rgba(0,0,0,.45);transition:height .4s var(--out),margin .4s var(--out)}
@@ -116,7 +116,7 @@ h1>span:nth-child(2)>span{transition-delay:.07s}h1>span:nth-child(3)>span{transi
 @media(max-width:899px){
   .story{height:640svh}
   .scene{-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
-  .scene canvas{-webkit-mask-image:none;mask-image:none}
+  .scene canvas{-webkit-mask-image:linear-gradient(transparent,#000 7%);mask-image:linear-gradient(transparent,#000 7%)}
   .hero,.chapter{left:20px;right:20px;width:auto;top:auto;bottom:20px;padding:0;justify-content:flex-start}
   .hero{gap:14px}
   h1{font-size:min(11.9vw,64px);line-height:.96}
