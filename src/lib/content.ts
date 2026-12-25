@@ -36,13 +36,24 @@ export const plates: Plate[] = [
     ...plate("three-steps-10"),
   },
   {
+    id: "animation",
+    name: "3D animation",
+    text: "From the scan to the leg in under forty seconds, for a courtroom screen or a mediation.",
+    source:
+      "Bones, discs and sac built from SPIDER study 44, CC BY 4.0. Side, disc layers, herniation and nerve roots drawn for explanation. Leg: Z-Anatomy, CC BY-SA 4.0.",
+    alt: "Still from the animation: the L5-S1 disc cut open in 3D, its core pressing on the S1 nerve root",
+    image: asset("plates/animation.webp"),
+    thumb: asset("plates/animation-c.webp"),
+    video: asset("film/sample.mp4"),
+  },
+  {
     id: "symptoms",
     name: "MRI to symptoms",
     text: "Links the disc to the nerve it reaches, where that nerve is felt, and what the records say.",
     source:
       "Public MRI, SPIDER study 120, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.",
     alt: "Board in four columns: MRI finding at L5-S1, the left S1 nerve root, the skin area it serves, and matching entries from the records",
-    ...plate("symptoms", "img/body.webp"),
+    ...plate("symptoms"),
   },
   {
     id: "cross-section",
@@ -52,17 +63,6 @@ export const plates: Plate[] = [
       "Public MRI, NCI Imaging Data Commons MSB-02291, CC BY 4.0. No radiology report is published for it; the level was marked by hand for this sample.",
     alt: "Axial MRI slice in color, with a close-up of the L5-S1 disc pressing on the nerve sac",
     ...plate("cross-section"),
-  },
-  {
-    id: "animation",
-    name: "3D animation",
-    text: "Thirty-six seconds, from the scan to the leg, for a courtroom screen or a mediation.",
-    source:
-      "Built from SPIDER study 44, CC BY 4.0. Side and record entries are illustrative. Leg anatomy: Z-Anatomy, CC BY-SA 4.0.",
-    alt: "Still from the animation: a 3D lumbar spine growing out of the MRI slice",
-    image: asset("plates/animation.webp"),
-    thumb: asset("plates/animation-c.webp"),
-    video: asset("film/sample.mp4"),
   },
 ];
 
