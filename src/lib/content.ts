@@ -135,7 +135,7 @@ export const questions: [string, string][] = [
   ],
   [
     "Who prepares the exhibits?",
-    "Our software draws them from your client's MRI. A physician trained in Mexico (not licensed in the U.S.) reviews every exhibit against the MRI and the radiologist's report before you receive the proof.",
+    "Our software draws them from your client's MRI. We check every exhibit against the MRI and the radiologist's report before you receive the proof.",
   ],
   [
     "How do you protect my client's records?",
