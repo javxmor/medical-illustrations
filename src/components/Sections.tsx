@@ -11,7 +11,7 @@ const Cite = ({ paper }: { paper: Paper }) => (
 
 export function Method() {
   return (
-    <section className="method" id="method">
+    <section className="method" id="method" data-tone="white">
       <div className="wrap">
         <h2>Built to be checked</h2>
         <div className="says">
@@ -60,7 +60,7 @@ export function Method() {
 
 export function Privacy() {
   return (
-    <section className="privacy" id="privacy">
+    <section className="privacy" id="privacy" data-tone="lilac">
       <div className="wrap">
         <h2>Your client's scan never leaves one computer.</h2>
         <div className="path" role="img" aria-label="Your firm sends the study to one local workstation, which returns the finished exhibit to your firm">
@@ -87,7 +87,7 @@ export function Privacy() {
 
 export function Faq() {
   return (
-    <section className="faq" id="faq">
+    <section className="faq" id="faq" data-tone="white">
       <div className="wrap">
         <h2>What attorneys ask</h2>
         <div>
@@ -129,7 +129,7 @@ export function Contact() {
   };
 
   return (
-    <section className="contact" id="contact">
+    <section className="contact" id="contact" data-tone="blue">
       <div className="wrap">
         <div>
           <h2>Have a trial coming up?</h2>

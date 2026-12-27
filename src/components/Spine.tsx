@@ -78,7 +78,7 @@ export function Spine() {
   }, []);
 
   return (
-    <div className="lying" ref={ref}>
+    <div className="lying" ref={ref} data-tone="sky">
       <canvas
         width={1920}
         height={872}

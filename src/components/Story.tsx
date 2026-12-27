@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Btn } from "./Btn";
 import { asset, key } from "@/lib/content";
 import { createFrames, type Frames } from "@/lib/frames";
 import { TAU, clamp, ease, lerp, prefersReducedMotion, seg } from "@/lib/motion";
@@ -13,17 +12,18 @@ const BASE = 1000;
 /** The first film frame shows a 112 mm square of the slice, centered here, so 3D starts exactly on the picture. */
 const FILM_START = { x: 0.56, y: 0.765, side: 112 / (1500 / 9) };
 
-/** Where each chapter starts, as a fraction of the pinned scroll. */
-const STARTS = [0, 0.1, 0.25, 0.41, 0.61, 0.8];
-/** The opening, up to the injured level, takes this share of the timeline but less of the scroll, so the page gets going at once. */
-const LEAD = STARTS[2];
-const LEAD_SCROLL = 0.18;
-const toTime = (s: number) => (s < LEAD_SCROLL ? (s / LEAD_SCROLL) * LEAD : 1 - ((1 - s) / (1 - LEAD_SCROLL)) * (1 - LEAD));
-const toScroll = (p: number) => (p < LEAD ? (p / LEAD) * LEAD_SCROLL : 1 - ((1 - p) / (1 - LEAD)) * (1 - LEAD_SCROLL));
+/** Where each chapter starts on the timeline, which runs from START to 1. */
+const STARTS = [0.1, 0.25, 0.41, 0.61, 0.8];
+const START = STARTS[0];
+const toTime = (s: number) => START + s * (1 - START);
+const toScroll = (p: number) => (p - START) / (1 - START);
 /** Time the color takes to finish by itself once the reader starts to scroll, in ms. */
 const TINT = 750;
 /** Where the chapter buttons land, once its picture has settled. */
-const REST = [0, 0.18, 0.36, 0.57, 0.77, 1];
+const REST = [START, 0.36, 0.57, 0.77, 1];
+
+/** The color field behind each chapter. */
+const TONES = ["blue", "blue", "sky", "sky", "lilac"];
 
 const chapters = [
   {
@@ -87,7 +87,6 @@ export function Story() {
   const filmRef = useRef<HTMLCanvasElement>(null);
   const bodyRef = useRef<HTMLImageElement>(null);
   const fadeRef = useRef<HTMLElement>(null);
-  const heroRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
   const span = useRef({ x: 0, w: 1 }); // left edge and width of the picture the divider runs across
   const wipe = useRef(100); // position of the divider in the first screen, in % of the frame
@@ -101,7 +100,7 @@ export function Story() {
     const film = filmRef.current!, ctx = film.getContext("2d")!;
     const reduce = prefersReducedMotion();
     let frames: Frames | null = null;
-    let raf = 0, p = -1, last = 0, shown: unknown = null, stale = true, frame = "";
+    let raf = 0, near = false, p = -1, last = 0, shown: unknown = null, stale = true, frame = "";
     let tint = 0, before = 0; // how far the color has finished on its own, 0 to 1, and when it last moved
 
     const loadFrames = () => {
@@ -142,7 +141,7 @@ export function Story() {
     // room left for the picture above each chapter's words on a phone
     let room: number[] = [];
     const measure = () => {
-      room = [...stage.querySelectorAll<HTMLElement>(".hero, .chapter")].map(
+      room = [...stage.querySelectorAll<HTMLElement>(".chapter")].map(
         (el) => stage.clientHeight - 64 - el.offsetHeight - 40,
       );
       request(true);
@@ -150,9 +149,9 @@ export function Story() {
 
     const draw = () => {
       const W = stage.clientWidth, H = stage.clientHeight, narrow = W < 900;
-      const top = narrow ? 64 : 80, edge = 12;
+      const top = narrow ? 64 : 0;
 
-      let hero: Rect, wide: Rect, scene: Rect, square: Rect;
+      let r: Rect, scene: Rect, square: Rect;
       if (narrow) {
         // on a phone the picture runs edge to edge and takes all the room the words leave
         let h = room[0];
@@ -161,40 +160,31 @@ export function Story() {
           const from = STARTS[i] - (room[i] < room[i - 1] ? 0.04 : 0);
           h = lerp(h, room[i], seg(p, from, from + 0.04));
         }
-        hero = wide = { x: 0, y: top, w: W, h };
+        r = { x: 0, y: top, w: W, h };
         scene = { x: 0, y: 0, w: W, h: top + h };
         const side = Math.max(W, scene.h);
         square = { x: (W - side) / 2, y: (scene.h - side) / 2, w: side, h: side };
       } else {
-        const h = H - top - edge, w0 = Math.min(h * 0.66, W * 0.4);
-        hero = { x: W - edge - w0, y: top, w: w0, h };
-        const left = clamp(W * 0.35, 340, 620), w = W - edge - left;
-        wide = { x: left, y: top, w, h };
-        const side = Math.min(H, (W - left) * 1.15);
-        square = { x: left + (W - left - side) / 2, y: (H - side) / 2, w: side, h: side };
+        // the picture fills everything to the right of the words, to the edges of the screen
+        const panel = clamp(W * 0.42, 380, 760);
+        r = { x: panel, y: 0, w: W - panel, h: H };
+        const left = clamp(W * 0.35, 340, 620);
+        const side = Math.min(Math.max(H * 1.06, W - left), (W - left) * 1.25);
+        square = { x: W - side * 0.94, y: (H - side) / 2, w: side, h: side };
         const x = Math.min(left, square.x);
         scene = { x, y: 0, w: W - x, h: H };
       }
 
-      // the opening words leave with the page itself; on a phone they fade below the picture
-      const words = heroRef.current!.style, away = seg(p, 0.02, 0.095);
-      const travel = toScroll(p) * (section.offsetHeight - H) * (narrow ? 0.06 : 1);
-      words.transform = `translate3d(0, ${-travel}px, 0)`;
-      words.opacity = String(1 - away);
-      words.visibility = away < 1 ? "visible" : "hidden";
-
       // the camera moves from the first pixel of scroll until it reaches the injured level
-      const zoom = (seg(p, 0, 0.36) + seg(p, 0, 0.36, true)) / 2;
+      const zoom = (seg(p, START, 0.36) + seg(p, START, 0.36, true)) / 2;
       const toFilm = seg(p, 0.4, 0.43), toBody = seg(p, 0.805, 0.845);
-      const r = mix(hero, wide, zoom);
       const slice = sliceRef.current!, gone = seg(p, 0.415, 0.455);
       slice.style.opacity = String(1 - gone);
       slice.style.visibility = gone < 1 ? "visible" : "hidden";
-      slice.style.clipPath =
-        `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px round ${narrow ? 0 : 10}px)`;
+      slice.style.clipPath = `inset(${r.y}px ${W - r.x - r.w}px ${H - r.y - r.h}px ${r.x}px)`;
 
       // the slice: whole spine first, then in on L5-S1
-      const c = camera(r, SLICE_RATIO, lerp(0.5, 0.56, zoom), lerp(narrow ? 0.66 : 0.5, 0.765, zoom), lerp(0.94, narrow ? 0.34 : 0.4, zoom) - seg(p, 0.36, 0.45) * 0.04);
+      const c = camera(r, SLICE_RATIO, lerp(0.5, 0.56, zoom), lerp(0.66, 0.765, zoom), lerp(0.94, narrow ? 0.34 : 0.36, zoom) - seg(p, 0.36, 0.45) * 0.04);
       for (const im of [greyRef.current!, colorRef.current!]) {
         place(im, c.left, c.top, c.w / BASE);
       }
@@ -214,7 +204,7 @@ export function Story() {
       }
 
       // the film: one canvas scrubbed by scroll, lifting off the slice at the slice's own place and size
-      if (p > 0.12) loadFrames();
+      loadFrames();
       const box = sceneRef.current!;
       box.style.visibility = toFilm > 0 ? "visible" : "hidden";
       box.style.width = `${scene.w}px`;
@@ -250,13 +240,17 @@ export function Story() {
 
       let n = 0;
       STARTS.forEach((s, i) => p >= s && (n = i));
+      if (stage.dataset.tone !== TONES[n]) {
+        stage.dataset.tone = TONES[n];
+        window.dispatchEvent(new Event("tone"));
+      }
       setChapter(n);
     };
 
     // a light spring on the scroll position keeps wheel steps from showing in the camera
     const tick = (now: number) => {
       raf = 0;
-      const t = target(), color = t > 0.002 ? 1 : 0;
+      const t = target(), color = t > START + 0.004 ? 1 : 0;
       if (t === p && tint === color && !stale) return;
       stale = false;
       p = p < 0 || reduce ? t : ease(p, t, last ? now - last : 16, TAU);
@@ -271,6 +265,7 @@ export function Story() {
       if (p !== t || tint !== color) request();
     };
     const request = (again = false) => {
+      if (!near) return;
       stale ||= again;
       if (!raf) raf = requestAnimationFrame(tick);
     };
@@ -279,12 +274,21 @@ export function Story() {
     window.addEventListener("scroll", onScroll, { passive: true });
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        request(true);
+      },
+      { rootMargin: "60% 0px" },
+    );
+    io.observe(section);
     document.fonts?.ready.then(measure);
     measure();
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       ro.disconnect();
+      io.disconnect();
       frames?.stop();
     };
   }, []);
@@ -304,22 +308,33 @@ export function Story() {
     setWipe(clamp(((e.clientX - stageRef.current!.getBoundingClientRect().left - span.current.x) / span.current.w) * 100, 0, 100));
   };
 
-  // on arrival the color wipes in once by itself, to show what the line does
+  // when the picture arrives the color wipes in once by itself, to show what the line does
   useEffect(() => {
     if (prefersReducedMotion()) {
       setWipe(46);
       return;
     }
     let raf = 0;
-    const t0 = performance.now() + (document.body.classList.contains("ready") ? 700 : 2300), dur = 1900;
-    const tick = (now: number) => {
-      if (touched.current) return;
-      const t = clamp((now - t0) / dur, 0, 1);
-      setWipe(100 - 54 * (1 - (1 - t) ** 4));
-      if (t < 1) raf = requestAnimationFrame(tick);
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now() + 250, dur = 1700;
+        const tick = (now: number) => {
+          if (touched.current) return;
+          const t = clamp((now - t0) / dur, 0, 1);
+          setWipe(100 - 54 * (1 - (1 - t) ** 4));
+          if (t < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(stageRef.current!);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
   }, []);
 
   const go = (i: number) => {
@@ -331,8 +346,8 @@ export function Story() {
   };
 
   return (
-    <section className="story" id="top" ref={sectionRef}>
-      <div className="stage" ref={stageRef} data-chapter={chapter}>
+    <section className="story" id="story" ref={sectionRef}>
+      <div className="stage" ref={stageRef} data-chapter={chapter} data-tone="blue">
         <div className="media">
           <div className="slice" ref={sliceRef}>
             <picture>
@@ -376,21 +391,9 @@ export function Story() {
         />
         <div className="handle" ref={handleRef} aria-hidden="true" onPointerDown={grab} onPointerMove={grab}><i /></div>
 
-        <div className="hero" ref={heroRef}>
-          <h1>
-            <span><span>Make the</span></span>
-            <span><span>injury</span></span>
-            <span><span>visible.</span></span>
-          </h1>
-          <div className="hero-foot">
-            <p>Trial exhibits drawn on your client's own MRI, in the radiologist's words, checked against the report.</p>
-            <Btn href="#contact" label="Request a quote" />
-          </div>
-        </div>
-
         <div className="chapters">
           {chapters.map((c, i) => (
-            <div className="chapter" key={c.title} data-on={chapter === i + 1} aria-hidden={chapter !== i + 1}>
+            <div className="chapter" key={c.title} data-on={chapter === i} aria-hidden={chapter !== i}>
               <h2>{c.title}</h2>
               <p>{c.text}</p>
               {c.showKey && (
@@ -409,7 +412,7 @@ export function Story() {
           {REST.map((_, i) => (
             <button
               key={i}
-              aria-label={i ? chapters[i - 1].title : "Start"}
+              aria-label={chapters[i].title}
               aria-current={chapter === i ? "step" : undefined}
               onClick={() => go(i)}
             />

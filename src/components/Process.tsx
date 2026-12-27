@@ -19,7 +19,7 @@ export function Process() {
   }, []);
 
   return (
-    <section className="process" id="process">
+    <section className="process" id="process" data-tone="sky">
       <div className="wrap">
         <h2>Four steps, one proof you approve.</h2>
         <div className="making" data-step={active}>
