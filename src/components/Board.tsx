@@ -104,7 +104,7 @@ export function Board() {
         </button>
         <div className="board-text">
           <h2>It all lands on one board.</h2>
-          <p>Print-ready, and readable from the jury box.</p>
+          <p>The untouched MRI, the same image in color, and the injury up close. Print-ready, and readable from the jury box.</p>
         </div>
       </div>
       {viewer}
