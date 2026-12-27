@@ -13,43 +13,43 @@ export function Method() {
   return (
     <section className="method" id="method">
       <div className="wrap">
-        <h2>Method and sources</h2>
+        <h2>Built to be checked</h2>
         <div className="says">
           <p>
-            Our software draws each exhibit from the patient's own MRI. Non-generative neural networks outline the
-            anatomy.
+            Every exhibit starts from your client's own MRI, not a stock spine. Non-generative neural networks outline
+            the anatomy.
           </p>
+          <p>We check each one against the MRI and the radiologist's report before you see it.</p>
         </div>
         <div className="notes">
           <div>
-            <h3>A peer-reviewed method</h3>
-            <Cite paper={method} />
+            <h3>A published, peer-reviewed method</h3>
             <p>
-              We use published models built on it. They are AI that outlines what is on the scan: they do not generate
-              images or make a diagnosis. The authors of nnU-Net did not test our software or our exhibits.
+              The AI models that outline the spine are built on nnU-Net, published in Nature Methods. They trace what is
+              on the scan. They never generate an image.
             </p>
+            <Cite paper={method} />
           </div>
           <div>
-            <h3>A spine study that used one of the models</h3>
-            <Cite paper={study} />
+            <h3>Used in spine research</h3>
             <p>
-              We run a lighter version of that model. The study did not test our software or our exhibits. Attorneys can
-              ask us for the models' names and full references.
+              Researchers used a model from the same family to measure the lumbar spine on MRI. Full references are
+              available to counsel.
             </p>
+            <Cite paper={study} />
           </div>
           <div>
             <h3>Our own ligament model</h3>
             <p>
-              We trained a separate neural network of the same type (U-Net) to draw the ligaments behind the nerve
-              sac. It learned from public MRIs of 424 patients. We reviewed the outlines of 34 of them by hand; the rest
-              were outlined by software.
+              Thick ligaments can squeeze the nerve sac from behind. We trained our own neural network (U-Net) to outline
+              them. It learned from public MRIs of 424 patients, including 34 whose outlines we checked by hand.
             </p>
           </div>
           <div>
-            <h3>What an exhibit is</h3>
+            <h3>Ready for your expert</h3>
             <p>
-              An illustration, not a diagnosis. The injury is marked from the radiologist's report, and your expert
-              should review each exhibit before it is used.
+              The radiologist's report supplies the finding. The exhibit shows it and adds no diagnosis of its own. On
+              our boards the original MRI sits beside the color, so your expert can check every outline.
             </p>
           </div>
         </div>

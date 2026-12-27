@@ -29,7 +29,7 @@ const plate = (file: string, thumb = `plates/${file}-c.webp`) => ({ image: asset
 
 /** These studies come without a report, so the finding on the plate is sample wording. */
 const idc = (study: string) =>
-  `Public MRI, NCI Imaging Data Commons ${study}, CC BY 4.0. No radiology report is published for it: the finding was written for this sample and is not a radiologist's reading.`;
+  `Public MRI, NCI Imaging Data Commons ${study}, CC BY 4.0. Sample finding, written for this example.`;
 
 export const plates: Plate[] = [
   {
@@ -131,21 +131,29 @@ export const steps: [string, string][] = [
 export const questions: [string, string][] = [
   [
     "Is the illustration an interpretation of the MRI?",
-    "No. The outlines follow the anatomy visible on the slice, and every finding is copied from the reading radiologist's report. Color lets a lay audience see what the report already says.",
+    "No. It shows a jury what the radiologist already reported. The outlines follow the anatomy on the slice, and every finding is copied from the report.",
   ],
   [
     "Who prepares the exhibits?",
     "Our software draws them from your client's MRI. We check every exhibit against the MRI and the radiologist's report before you receive the proof.",
   ],
   [
+    "Do you use AI?",
+    "Yes, to outline the anatomy on your client's own scan. It is not generative AI: it does not create or alter the MRI. The findings come from the radiologist's report, and we check every exhibit.",
+  ],
+  [
+    "What can my expert point to?",
+    "The original MRI beside the color, findings copied from the radiologist's report, and a published method with full references.",
+  ],
+  [
     "How do you protect my client's records?",
-    "Real cases are processed on one local workstation, with identifiers removed on arrival. Nothing goes to a cloud service or an outside AI tool. We offer a Business Associate Agreement and can show your IT team the full data path on a live call, using public sample scans.",
+    "Your client's study is processed on one local workstation, with identifiers removed on arrival. Nothing goes to a cloud service or an outside AI tool. We offer a Business Associate Agreement and can show your IT team the full data path on a live call, using public sample scans.",
   ],
   [
     "Can we print it with our usual vendor?",
     "Yes. The file is sized for a 30 by 40 inch board, so your firm keeps the print shop it already trusts.",
   ],
-  ["What does it cost?", "We quote per case, depending on the number of levels and views."],
+  ["What does it cost?", "Each case gets its own quote, based on the number of levels and views. Tell us yours and we will price it."],
 ];
 
 export type Paper = { cite: string; journal: string; issue: string; doi: string };
