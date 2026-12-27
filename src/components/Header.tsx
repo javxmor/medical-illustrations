@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./Btn";
+import { Logo } from "./Logo";
 import { prefersReducedMotion } from "@/lib/motion";
 
 const seen = () => {
@@ -10,7 +11,7 @@ const seen = () => {
   }
 };
 
-/** Brand intro (once per visit): the name builds, travels into the header, then the page opens. */
+/** Brand intro (once per visit): the line grows, the name opens from it, travels into the header, then the page opens. */
 export function Header() {
   const markRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
@@ -63,19 +64,13 @@ export function Header() {
       {intro !== "gone" && (
         <div className={`intro ${intro}`} aria-hidden="true">
           <div className="mark" ref={markRef}>
-            <b />
-            <span>
-              {[..."Midline", "\u00a0", ..."Exhibits"].map((c, i) => (
-                <i key={i} className={i > 7 ? "thin" : undefined} style={{ "--i": i } as React.CSSProperties}>{c}</i>
-              ))}
-            </span>
+            <Logo />
           </div>
         </div>
       )}
       <header className={hidden ? "hide" : undefined}>
         <a className={intro === "gone" ? "logo" : "logo ghost"} ref={logoRef} href="#top">
-          <b />
-          <span>Midline<em> Exhibits</em></span>
+          <Logo />
         </a>
         <nav>
           <a href="#plates">Exhibits</a>

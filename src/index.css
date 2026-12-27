@@ -45,28 +45,28 @@ small{font-size:13px;line-height:1.5;color:var(--dim)}
 /* intro and header */
 .intro{position:fixed;inset:0;z-index:60;background:var(--page);display:grid;place-items:center;transition:background-color .6s}
 .intro.out{background:transparent;pointer-events:none}
-.mark,.logo{display:flex;align-items:center;font-weight:680;font-stretch:118%;letter-spacing:-.045em;line-height:1}
-.mark{gap:.2em;font-size:clamp(34px,7.4vw,124px);transform-origin:0 0}
-.mark b{width:.13em;height:.8em;background:var(--disc);border-radius:.03em;transform-origin:50% 100%;animation:grow .7s var(--out) both}
-.mark span{display:flex;overflow:hidden;padding:.08em 0}
-.mark i{font-style:normal;animation:up .8s var(--out) both;animation-delay:calc(.12s + var(--i)*.045s)}
+.mark svg,.logo svg{display:block;height:100%;width:auto;fill:var(--ink)}
+.mark .midline,.logo .midline{fill:var(--disc)}
+.mark{height:clamp(92px,16vw,230px);transform-origin:0 0}
+.mark .midline{transform-box:fill-box;transform-origin:50% 100%;animation:grow .6s var(--out) both}
+.mark .side{transform-box:fill-box;animation:open .9s var(--out) .28s both}
+.mark .left{--from:102%}
+.mark .right{--from:-102%}
 .intro.out .mark{transition:transform .95s cubic-bezier(.7,0,.2,1)}
 @keyframes grow{from{transform:scaleY(0)}}
-@keyframes up{from{transform:translateY(115%)}}
+@keyframes open{from{transform:translateX(var(--from))}}
 header{position:fixed;inset:0 0 auto;z-index:30;height:80px;padding:0 12px 0 var(--gut);display:flex;align-items:center;gap:34px;opacity:0;transition:transform .5s var(--ease),opacity .5s}
 .ready header{opacity:1}
 header.hide{transform:translateY(calc(-100% - 24px))}
-.logo{gap:.2em;font-size:27px;text-decoration:none;margin-right:auto;padding:.08em 0}
-.logo b{width:.13em;height:.8em;background:var(--disc);border-radius:.03em}
+.logo{flex:none;height:56px;margin-right:auto}
 .logo.ghost{visibility:hidden}
-.mark i.thin,.logo em{font-style:normal;font-weight:380;font-stretch:112%}
-.logo em{white-space:pre}
 header nav{display:flex;gap:28px;font-size:16px}
 header nav a{text-decoration:none;padding:8px 0;background:linear-gradient(currentColor,currentColor) 100% 80%/0 1px no-repeat;transition:background-size .45s var(--ease)}
 header nav a:hover{background-size:100% 1px;background-position:0 80%}
 header .btn{height:46px;padding:0 20px;font-size:15px}
 header::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;background:linear-gradient(var(--page) 66%,transparent);pointer-events:none}
-@media(max-width:899px){header{height:64px;padding-right:20px}header nav{display:none}header .btn{height:42px;padding:0 14px;flex:none}.logo{font-size:21px;min-width:0}}
+@media(max-width:899px){header{height:64px;padding-right:20px}header nav{display:none}header .btn{height:42px;padding:0 14px;flex:none}.logo{height:50px}}
+@media(max-width:359px){header{gap:12px;padding-right:12px}}
 
 /* the story: one pinned picture, driven by scroll */
 .story{height:700svh;position:relative}
