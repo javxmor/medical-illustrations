@@ -143,7 +143,7 @@ export const questions: [string, string][] = [
   ],
   [
     "What can my expert point to?",
-    "The original MRI beside the color, findings copied from the radiologist's report, and a published method with full references.",
+    "The original MRI beside the color on the three-step board, findings copied from the radiologist's report, and a published method with full references.",
   ],
   [
     "How do you protect my client's records?",

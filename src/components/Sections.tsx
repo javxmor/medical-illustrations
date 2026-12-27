@@ -49,7 +49,7 @@ export function Method() {
             <h3>Ready for your expert</h3>
             <p>
               The radiologist's report supplies the finding. The exhibit shows it and adds no diagnosis of its own. On
-              our boards the original MRI sits beside the color, so your expert can check every outline.
+              the three-step board the original MRI sits beside the color, so your expert can check every outline.
             </p>
           </div>
         </div>
