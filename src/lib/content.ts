@@ -20,11 +20,16 @@ export type Plate = {
   image: string;
   thumb: string;
   video?: string;
-  /** a second board for the same study, shown behind a switch in the viewer */
-  symptoms?: { image: string; alt: string; source: string };
+  /** a second board, shown behind a switch in the viewer; label names the first one there */
+  label?: string;
+  second?: { label: string; image: string; alt: string; source: string };
 };
 
 const plate = (file: string, thumb = `plates/${file}-c.webp`) => ({ image: asset(`plates/${file}.webp`), thumb: asset(thumb) });
+
+/** These studies come without a report, so the finding on the plate is sample wording. */
+const idc = (study: string) =>
+  `Public MRI, NCI Imaging Data Commons ${study}, CC BY 4.0. No radiology report is published for it: the finding was written for this sample and is not a radiologist's reading.`;
 
 export const plates: Plate[] = [
   {
@@ -47,6 +52,29 @@ export const plates: Plate[] = [
     video: asset("film/sample.mp4"),
   },
   {
+    id: "cross-section",
+    name: "Cross-section",
+    text: "The disc cut across, pressing on the nerve sac, with the muscles and vessels around it.",
+    source: idc("MSB-02291"),
+    alt: "Cross-section of a lumbar MRI in color, with a close-up of the L5-S1 disc pressing on the nerve sac",
+    ...plate("cross-section-disc"),
+  },
+  {
+    id: "narrowed-canal",
+    name: "Narrowed canal",
+    text: "Thick ligaments squeezing the nerve sac from behind, a cause that a side view can miss.",
+    source: idc("AP-E7LJ"),
+    alt: "Cross-section of a lumbar MRI in color, with a close-up of the ligaments narrowing the nerve sac from behind at L4-L5",
+    ...plate("cross-section-ligament"),
+    label: "L4-L5",
+    second: {
+      label: "L3-L4",
+      image: asset("plates/cross-section-ligament-l3.webp"),
+      alt: "The same kind of narrowing in another public MRI, at L3-L4",
+      source: idc("MSB-05206"),
+    },
+  },
+  {
     id: "symptoms",
     name: "MRI to symptoms",
     text: "Links the disc to the nerve it reaches, where that nerve is felt, and what the records say.",
@@ -54,15 +82,6 @@ export const plates: Plate[] = [
       "Public MRI, SPIDER study 120, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.",
     alt: "Board in four columns: MRI finding at L5-S1, the left S1 nerve root, the skin area it serves, and matching entries from the records",
     ...plate("symptoms"),
-  },
-  {
-    id: "cross-section",
-    name: "Cross-section",
-    text: "The same disc seen from above, with the muscles and vessels around it.",
-    source:
-      "Public MRI, NCI Imaging Data Commons MSB-02291, CC BY 4.0. No radiology report is published for it; the level was marked by hand for this sample.",
-    alt: "Axial MRI slice in color, with a close-up of the L5-S1 disc pressing on the nerve sac",
-    ...plate("cross-section"),
   },
 ];
 
@@ -79,8 +98,10 @@ const caseOf = (study: number, level: string, finding: string, side?: string, ro
   image: asset(`cases/${study}.webp`),
   thumb: asset(`cases/${study}-crop.webp`),
   crop: asset(`cases/${study}-crop.webp`),
-  symptoms: root
+  label: "Injury",
+  second: root
     ? {
+        label: "Symptoms",
         image: asset(`cases/${study}-symptoms.webp`),
         alt: `Board linking the ${level} herniation to the ${side} ${root} nerve root, its skin area and sample records`,
         source: `Public MRI, SPIDER study ${study}, CC BY 4.0. Side, symptoms, sources and dates are illustrative, not from a real patient. 3D anatomy: Z-Anatomy, CC BY-SA 4.0.`,
