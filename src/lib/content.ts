@@ -131,15 +131,15 @@ export const steps: [string, string][] = [
 export const questions: [string, string][] = [
   [
     "Is the illustration an interpretation of the MRI?",
-    "No. It shows a jury what the radiologist already reported. The outlines follow the anatomy on the slice, and every finding is copied from the report.",
+    "It shows a jury what the radiologist already reported. The outlines follow the anatomy on the slice, and every finding is copied from the report.",
   ],
   [
     "Who prepares the exhibits?",
     "Our software draws them from your client's MRI. We check every exhibit against the MRI and the radiologist's report before you receive the proof.",
   ],
   [
-    "Do you use AI?",
-    "Yes, to outline the anatomy on your client's own scan. It is not generative AI: it does not create or alter the MRI. The findings come from the radiologist's report, and we check every exhibit.",
+    "What kind of AI do you use?",
+    "We use trained, non-generative neural networks that run locally, on our own workstation. They outline the anatomy on your client's scan and never create or alter the MRI. The findings come from the radiologist's report, and we check every exhibit.",
   ],
   [
     "What can my expert point to?",
@@ -151,7 +151,7 @@ export const questions: [string, string][] = [
   ],
   [
     "Can we print it with our usual vendor?",
-    "Yes. The file is sized for a 30 by 40 inch board, so your firm keeps the print shop it already trusts.",
+    "The file is sized for a 30 by 40 inch board, so your firm keeps the print shop it already trusts.",
   ],
   ["What does it cost?", "Each case gets its own quote, based on the number of levels and views. Tell us yours and we will price it."],
 ];
