@@ -148,8 +148,18 @@ export const questions: [string, string][] = [
   ["What does it cost?", "We quote per case, depending on the number of levels and views."],
 ];
 
-/** Published research that used the same anatomy model. It did not test our software or our exhibits. */
-export const study = {
+export type Paper = { cite: string; journal: string; issue: string; doi: string };
+
+/** The method behind the published models we use. Its authors did not test our software or our exhibits. */
+export const method: Paper = {
+  cite: "Isensee F, et al. nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation.",
+  journal: "Nature Methods",
+  issue: "2021;18(2):203-211",
+  doi: "10.1038/s41592-020-01008-z",
+};
+
+/** Published research that used one of those models. It did not test our software or our exhibits. */
+export const study: Paper = {
   cite: "Connolly JA, et al. Structural Remodeling of the Lumbar Spine Following Non-Surgical Spinal Decompression: An Automated MRI Study.",
   journal: "Journal of Functional Morphology and Kinesiology",
   issue: "2026;11(4)",

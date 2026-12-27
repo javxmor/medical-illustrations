@@ -1,6 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Btn } from "./Btn";
-import { FORM_KEY, questions, study } from "@/lib/content";
+import { FORM_KEY, method, questions, study, type Paper } from "@/lib/content";
+
+const Cite = ({ paper }: { paper: Paper }) => (
+  <p>
+    {paper.cite} <em>{paper.journal}</em>, {paper.issue}.{" "}
+    <a href={`https://doi.org/${paper.doi}`} target="_blank" rel="noreferrer">doi.org/{paper.doi}</a>
+  </p>
+);
 
 export function Method() {
   return (
@@ -9,8 +16,8 @@ export function Method() {
         <h2>Method and sources</h2>
         <div className="says">
           <p>
-            Our software draws each exhibit from the patient's own MRI. It finds the anatomy with a model that has been
-            used in peer-reviewed spine research.
+            Our software draws each exhibit from the patient's own MRI. Non-generative neural networks outline the
+            anatomy.
           </p>
           <p>
             A physician trained in Mexico (not licensed in the U.S.) reviews every exhibit against the MRI and the
@@ -19,14 +26,31 @@ export function Method() {
         </div>
         <div className="notes">
           <div>
-            <h3>A study that used the model</h3>
+            <h3>A peer-reviewed method</h3>
+            <Cite paper={method} />
             <p>
-              {study.cite} <em>{study.journal}</em>, {study.issue}.{" "}
-              <a href={`https://doi.org/${study.doi}`} target="_blank" rel="noreferrer">doi.org/{study.doi}</a>
+              We use published models built on it. They are AI that outlines what is on the scan: they do not generate
+              images or make a diagnosis. The authors of nnU-Net did not test our software or our exhibits.
             </p>
+          </div>
+          <div>
+            <h3>A spine study that used one of the models</h3>
+            <Cite paper={study} />
             <p>
               We run a lighter version of that model. The study did not test our software or our exhibits. Attorneys can
-              ask us for the model's name and full references.
+              ask us for the models' names and full references.
+            </p>
+          </div>
+          <div>
+            <h3>Our own ligament model</h3>
+            <p>
+              We trained a separate neural network of the same type (U-Net) to draw the ligaments behind the nerve
+              sac. It learned from public MRIs of 424 patients. We reviewed the outlines of 34 of them by hand; the rest
+              were outlined by software.
+            </p>
+            <p>
+              It only draws the ligament. It does not decide what is marked in red or any measurement, and it has not
+              been compared with a radiologist's outlines.
             </p>
           </div>
           <div>
@@ -154,7 +178,9 @@ export function Footer() {
         <span>
           Samples use public research data only: SPIDER (van der Graaf et al., Scientific Data 2024) and NCI Imaging Data
           Commons, CC BY 4.0. 3D leg anatomy: Z-Anatomy, CC BY-SA 4.0, based on BodyParts3D, © The Database Center for
-          Life Science, CC BY-SA 2.1 Japan.
+          Life Science, CC BY-SA 2.1 Japan. The ligament model was trained on NCI Imaging Data Commons and on the
+          Medical Lumbar Spine 3D Axial MRI Dataset (Kwon et al., Mendeley Data 2026, doi.org/10.17632/wjxkrkxhb8.1;
+          Scientific Data 2026, doi.org/10.1038/s41597-026-07138-x), CC BY 4.0, with ligament outlines added by us.
         </span>
       </div>
     </footer>
