@@ -15,6 +15,13 @@ const FILM_START = { x: 0.56, y: 0.765, side: 112 / (1500 / 9) };
 
 /** Where each chapter starts, as a fraction of the pinned scroll. */
 const STARTS = [0, 0.1, 0.25, 0.41, 0.61, 0.8];
+/** The opening, up to the injured level, takes this share of the timeline but less of the scroll, so the page gets going at once. */
+const LEAD = STARTS[2];
+const LEAD_SCROLL = 0.18;
+const toTime = (s: number) => (s < LEAD_SCROLL ? (s / LEAD_SCROLL) * LEAD : 1 - ((1 - s) / (1 - LEAD_SCROLL)) * (1 - LEAD));
+const toScroll = (p: number) => (p < LEAD ? (p / LEAD) * LEAD_SCROLL : 1 - ((1 - p) / (1 - LEAD)) * (1 - LEAD_SCROLL));
+/** Time the color takes to finish by itself once the reader starts to scroll, in ms. */
+const TINT = 750;
 /** Where the chapter buttons land, once its picture has settled. */
 const REST = [0, 0.18, 0.36, 0.57, 0.77, 1];
 
@@ -80,8 +87,9 @@ export function Story() {
   const filmRef = useRef<HTMLCanvasElement>(null);
   const bodyRef = useRef<HTMLImageElement>(null);
   const fadeRef = useRef<HTMLElement>(null);
-  const dragRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
+  const span = useRef({ x: 0, w: 1 }); // left edge and width of the picture the divider runs across
   const wipe = useRef(100); // position of the divider in the first screen, in % of the frame
   const redraw = useRef(() => {});
   const [chapter, setChapter] = useState(0);
@@ -94,6 +102,7 @@ export function Story() {
     const reduce = prefersReducedMotion();
     let frames: Frames | null = null;
     let raf = 0, p = -1, last = 0, shown: unknown = null, stale = true, frame = "";
+    let tint = 0, before = 0; // how far the color has finished on its own, 0 to 1, and when it last moved
 
     const loadFrames = () => {
       if (frames) return;
@@ -127,7 +136,8 @@ export function Story() {
       el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
     };
 
-    const target = () => clamp(-section.getBoundingClientRect().top / (section.offsetHeight - stage.offsetHeight), 0, 1);
+    const target = () =>
+      toTime(clamp(-section.getBoundingClientRect().top / (section.offsetHeight - stage.offsetHeight), 0, 1));
 
     // room left for the picture above each chapter's words on a phone
     let room: number[] = [];
@@ -166,7 +176,16 @@ export function Story() {
         scene = { x, y: 0, w: W - x, h: H };
       }
 
-      const zoom = seg(p, 0.25, 0.36), toFilm = seg(p, 0.4, 0.43), toBody = seg(p, 0.805, 0.845);
+      // the opening words leave with the page itself; on a phone they fade below the picture
+      const words = heroRef.current!.style, away = seg(p, 0.02, 0.095);
+      const travel = toScroll(p) * (section.offsetHeight - H) * (narrow ? 0.06 : 1);
+      words.transform = `translate3d(0, ${-travel}px, 0)`;
+      words.opacity = String(1 - away);
+      words.visibility = away < 1 ? "visible" : "hidden";
+
+      // the camera moves from the first pixel of scroll until it reaches the injured level
+      const zoom = (seg(p, 0, 0.36) + seg(p, 0, 0.36, true)) / 2;
+      const toFilm = seg(p, 0.4, 0.43), toBody = seg(p, 0.805, 0.845);
       const r = mix(hero, wide, zoom);
       const slice = sliceRef.current!, gone = seg(p, 0.415, 0.455);
       slice.style.opacity = String(1 - gone);
@@ -179,22 +198,19 @@ export function Story() {
       for (const im of [greyRef.current!, colorRef.current!]) {
         place(im, c.left, c.top, c.w / BASE);
       }
-      const x = r.x + (r.w * lerp(wipe.current, 0, seg(p, 0.03, 0.15))) / 100;
+      const x = r.x + (r.w * lerp(wipe.current, 0, seg(tint, 0, 1))) / 100;
       const open = x <= r.x + 0.5; // fully in color: nothing left to clip, and the grey slice is out of sight
       colorClipRef.current!.style.clipPath = open ? "none" : `inset(0 0 0 ${x}px)`;
       greyRef.current!.style.visibility = open ? "hidden" : "visible";
       const handle = handleRef.current!;
       handle.style.transform = `translate3d(${x}px, ${r.y}px, 0)`;
-      handle.style.opacity = String(1 - seg(p, 0.12, 0.15));
-      const now = `${r.x} ${r.y} ${r.w} ${r.h}`;
-      if (p < 0.15 && now !== frame) {
+      handle.style.opacity = String(1 - seg(tint, 0.6, 1));
+      handle.style.visibility = tint < 1 ? "visible" : "hidden";
+      const now = `${r.x} ${r.w} ${r.h}`;
+      if (tint < 1 && now !== frame) {
         frame = now;
         handle.style.height = `${r.h}px`;
-        const drag = dragRef.current!.style;
-        drag.left = `${r.x}px`;
-        drag.top = `${r.y}px`;
-        drag.width = `${r.w}px`;
-        drag.height = `${r.h}px`;
+        span.current = { x: r.x, w: r.w };
       }
 
       // the film: one canvas scrubbed by scroll, lifting off the slice at the slice's own place and size
@@ -240,14 +256,19 @@ export function Story() {
     // a light spring on the scroll position keeps wheel steps from showing in the camera
     const tick = (now: number) => {
       raf = 0;
-      const t = target();
-      if (t === p && !stale) return;
+      const t = target(), color = t > 0.002 ? 1 : 0;
+      if (t === p && tint === color && !stale) return;
       stale = false;
       p = p < 0 || reduce ? t : ease(p, t, last ? now - last : 16, TAU);
       if (Math.abs(t - p) < 0.0004) p = t;
       last = p === t ? 0 : now;
+      if (tint !== color) {
+        const step = reduce ? 1 : (before ? Math.min(now - before, 50) : 16) / TINT;
+        tint = color ? Math.min(1, tint + step) : Math.max(0, tint - step);
+      }
+      before = tint === color ? 0 : now;
       draw();
-      if (p !== t) request();
+      if (p !== t || tint !== color) request();
     };
     const request = (again = false) => {
       stale ||= again;
@@ -274,6 +295,15 @@ export function Story() {
     redraw.current();
   };
 
+  // only the divider itself is held, so the rest of the picture never gets in the way of scrolling
+  const grab = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.type === "pointerdown") {
+      touched.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } else if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    setWipe(clamp(((e.clientX - stageRef.current!.getBoundingClientRect().left - span.current.x) / span.current.w) * 100, 0, 100));
+  };
+
   // on arrival the color wipes in once by itself, to show what the line does
   useEffect(() => {
     if (prefersReducedMotion()) {
@@ -295,7 +325,7 @@ export function Story() {
   const go = (i: number) => {
     const s = sectionRef.current!, stage = stageRef.current!;
     window.scrollTo({
-      top: s.offsetTop + REST[i] * (s.offsetHeight - stage.offsetHeight),
+      top: s.offsetTop + toScroll(REST[i]) * (s.offsetHeight - stage.offsetHeight),
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
   };
@@ -330,10 +360,8 @@ export function Story() {
           </div>
         </div>
 
-        <div className="handle" ref={handleRef} aria-hidden="true"><i /></div>
         <input
           className="drag"
-          ref={dragRef}
           type="range"
           min={0}
           max={100}
@@ -341,14 +369,14 @@ export function Story() {
           value={value}
           aria-label="Compare the MRI with the colored exhibit"
           disabled={chapter > 0}
-          onPointerDown={() => (touched.current = true)}
           onChange={(e) => {
             touched.current = true;
             setWipe(Number(e.target.value));
           }}
         />
+        <div className="handle" ref={handleRef} aria-hidden="true" onPointerDown={grab} onPointerMove={grab}><i /></div>
 
-        <div className="hero" data-on={chapter === 0}>
+        <div className="hero" ref={heroRef}>
           <h1>
             <span><span>Make the</span></span>
             <span><span>injury</span></span>

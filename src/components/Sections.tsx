@@ -19,10 +19,6 @@ export function Method() {
             Our software draws each exhibit from the patient's own MRI. Non-generative neural networks outline the
             anatomy.
           </p>
-          <p>
-            A physician trained in Mexico (not licensed in the U.S.) reviews every exhibit against the MRI and the
-            radiologist's report before delivery.
-          </p>
         </div>
         <div className="notes">
           <div>
@@ -47,10 +43,6 @@ export function Method() {
               We trained a separate neural network of the same type (U-Net) to draw the ligaments behind the nerve
               sac. It learned from public MRIs of 424 patients. We reviewed the outlines of 34 of them by hand; the rest
               were outlined by software.
-            </p>
-            <p>
-              It only draws the ligament. It does not decide what is marked in red or any measurement, and it has not
-              been compared with a radiologist's outlines.
             </p>
           </div>
           <div>
