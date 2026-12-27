@@ -58,14 +58,14 @@ small{font-size:13px;line-height:1.5;color:var(--dim)}
 header{position:fixed;inset:0 0 auto;z-index:30;height:80px;padding:0 12px 0 var(--gut);display:flex;align-items:center;gap:34px;opacity:0;transition:transform .5s var(--ease),opacity .5s}
 .ready header{opacity:1}
 header.hide{transform:translateY(calc(-100% - 24px))}
-.logo{flex:none;height:52px;margin-right:auto}
+.logo{flex:none;height:56px;margin-right:auto}
 .logo.ghost{visibility:hidden}
 header nav{display:flex;gap:28px;font-size:16px}
 header nav a{text-decoration:none;padding:8px 0;background:linear-gradient(currentColor,currentColor) 100% 80%/0 1px no-repeat;transition:background-size .45s var(--ease)}
 header nav a:hover{background-size:100% 1px;background-position:0 80%}
 header .btn{height:46px;padding:0 20px;font-size:15px}
 header::before{content:"";position:absolute;inset:0 0 -22px;z-index:-1;background:linear-gradient(var(--page) 66%,transparent);pointer-events:none}
-@media(max-width:899px){header{height:64px;padding-right:20px}header nav{display:none}header .btn{height:42px;padding:0 14px;flex:none}.logo{height:46px}}
+@media(max-width:899px){header{height:64px;padding-right:20px}header nav{display:none}header .btn{height:42px;padding:0 14px;flex:none}.logo{height:50px}}
 @media(max-width:359px){header{gap:12px;padding-right:12px}}
 
 /* the story: one pinned picture, driven by scroll */
