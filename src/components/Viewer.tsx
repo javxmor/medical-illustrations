@@ -63,7 +63,7 @@ export function useViewer() {
     pane.scrollTop = ((e.clientY - g.top) / g.height) * (pane.scrollHeight - pane.clientHeight);
   };
 
-  const shown = open && second && open.symptoms ? open.symptoms : open;
+  const shown = open?.second && second ? open.second : open;
 
   const viewer = (
       <dialog
@@ -79,10 +79,10 @@ export function useViewer() {
           <>
             <div className="viewer-bar">
               <strong>{open.name}</strong>
-              {open.symptoms && (
+              {open.second && (
                 <div className="switch" role="group" aria-label="Board">
-                  <button aria-pressed={!second} onClick={() => setSecond(false)}>Injury</button>
-                  <button aria-pressed={second} onClick={() => setSecond(true)}>Symptoms</button>
+                  <button aria-pressed={!second} onClick={() => setSecond(false)}>{open.label}</button>
+                  <button aria-pressed={second} onClick={() => setSecond(true)}>{open.second.label}</button>
                 </div>
               )}
               <button className="close" onClick={close}>Close</button>

@@ -27,7 +27,7 @@ const chapters = [
   },
   {
     title: "Red means one thing.",
-    text: "It marks the spot where the disc presses on the nerve sac, and only when the report supports it.",
+    text: "It marks the spot where the nerve sac is pressed, and only when the report supports it.",
     source: "Public MRI, SPIDER study 44, CC BY 4.0",
   },
   {
