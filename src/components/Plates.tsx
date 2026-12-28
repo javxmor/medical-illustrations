@@ -15,7 +15,7 @@ export function Plates() {
   };
 
   return (
-    <section className="plates" id="plates">
+    <section className="plates" id="plates" data-tone="white">
       <div className="wrap head">
         <h2>What we make</h2>
         <div className="arrows">

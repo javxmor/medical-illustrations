@@ -11,6 +11,7 @@ export function createFrames(urls: string[], onReady: () => void) {
   let worker: Worker | null = null;
   let keep = new Set<number>();
   let center = -1;
+  let loaded = 0;
 
   // browsers without module workers or createImageBitmap: plain images, decoded ahead by the browser
   const plain = () => {
@@ -32,7 +33,11 @@ export function createFrames(urls: string[], onReady: () => void) {
     if (typeof createImageBitmap !== "function") throw new Error("no createImageBitmap");
     worker = new Worker(new URL("./frames.worker.ts", import.meta.url), { type: "module" });
     worker.onerror = plain;
-    worker.onmessage = ({ data }: MessageEvent<{ i: number; bitmap: ImageBitmap | null }>) => {
+    worker.onmessage = ({ data }: MessageEvent<{ i: number; bitmap: ImageBitmap | null } | { loaded: number }>) => {
+      if ("loaded" in data) {
+        loaded = data.loaded;
+        return onReady();
+      }
       if (!data.bitmap) return plain();
       if (!keep.has(data.i) || have.has(data.i)) return data.bitmap.close();
       have.set(data.i, data.bitmap);
@@ -72,6 +77,8 @@ export function createFrames(urls: string[], onReady: () => void) {
       }
       return null;
     },
+    /** Whether every frame has been downloaded. */
+    complete: () => (worker ? loaded : have.size) >= urls.length,
     /** Frees the decoded frames while the film is far from the screen. */
     rest() {
       if (center < 0) return;

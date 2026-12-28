@@ -91,7 +91,7 @@ export function Board() {
 
   return (
     <section className="board" ref={sectionRef}>
-      <div className="board-stage" ref={stageRef}>
+      <div className="board-stage" ref={stageRef} data-tone="gold">
         <button className="sheet" ref={sheetRef} onClick={() => show(board)} aria-label="Open the board">
           <picture>
             <source media="(max-width: 899px)" srcSet={asset("plates/three-steps-m.webp")} />

@@ -2,6 +2,7 @@
 const post = (m: { i: number; bitmap: ImageBitmap | null }) =>
   (self as unknown as Worker).postMessage(m, m.bitmap ? [m.bitmap] : []);
 
+let done = 0;
 const blobs: (Blob | undefined)[] = [];
 const busy = new Set<number>();
 let wanted: number[] = [];
@@ -34,6 +35,7 @@ const download = async (urls: string[]) => {
     } catch {
       /* the closest frame stands in for it */
     }
+    (self as unknown as Worker).postMessage({ loaded: ++done });
     decode();
     return next();
   };

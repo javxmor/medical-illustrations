@@ -7,7 +7,7 @@ export function Cases() {
   const [active, setActive] = useState(3);
   const { show, viewer, thumbRef } = useViewer();
   return (
-    <section className="cases" id="cases">
+    <section className="cases" id="cases" data-tone="blue">
       <div className="wrap head">
         <h2>No two spines are the same drawing.</h2>
         <p>Eight public MRIs, each colored on its own slice. Open one to see its board.</p>

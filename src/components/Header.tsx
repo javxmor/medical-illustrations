@@ -14,11 +14,14 @@ const seen = () => {
 /** Brand intro (once per visit): the line grows, the name opens from it, travels into the header, then the page opens. */
 export function Header() {
   const markRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
   const [intro, setIntro] = useState<"in" | "out" | "gone">(() =>
     prefersReducedMotion() || seen() || window.scrollY > 40 || window.location.hash ? "gone" : "in",
   );
   const [hidden, setHidden] = useState(false);
+  const [tone, setTone] = useState("sky");
+  const [solid, setSolid] = useState(false);
 
   useEffect(() => {
     const open = () => document.body.classList.add("ready");
@@ -51,12 +54,27 @@ export function Header() {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      const story = document.getElementById("top")?.offsetHeight ?? 0;
-      setHidden(y > story - 200 && y > last);
+      const story = document.getElementById("story")!;
+      const past = y > story.offsetTop + story.offsetHeight - innerHeight + 40;
+      // it steps aside while words pass under it, and stays while the story is pinned
+      const pinned = y >= story.offsetTop - 40 && !past;
+      if (y !== last) setHidden(!pinned && y > 40 && y > last);
       last = y;
+      // it takes the color of the section under it
+      let under = "sky";
+      document.querySelectorAll<HTMLElement>("[data-tone]").forEach((el) => {
+        if (el !== barRef.current && el.getBoundingClientRect().top <= 40) under = el.dataset.tone!;
+      });
+      setTone(under);
+      setSolid(past || (y > 40 && !pinned));
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("tone", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("tone", onScroll);
+    };
   }, []);
 
   return (
@@ -68,7 +86,7 @@ export function Header() {
           </div>
         </div>
       )}
-      <header className={hidden ? "hide" : undefined}>
+      <header ref={barRef} className={[hidden && "hide", solid && "solid"].filter(Boolean).join(" ")} data-tone={tone}>
         <a className={intro === "gone" ? "logo" : "logo ghost"} ref={logoRef} href="#top">
           <Logo />
         </a>
