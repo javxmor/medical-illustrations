@@ -104,7 +104,8 @@ export function Story() {
     let tint = 0, before = 0; // how far the color has finished on its own, 0 to 1, and when it last moved
 
     const loadFrames = () => {
-      if (frames) return;
+      // the opening of the page goes first: this waits for it, unless the reader is already here
+      if (frames || (!document.body.classList.contains("opened") && section.getBoundingClientRect().top > stage.clientHeight * 0.5)) return;
       const folder = stage.clientWidth < 900 ? "film/s" : "film";
       const urls = Array.from({ length: FRAMES }, (_, i) => asset(`${folder}/${String(i).padStart(3, "0")}.webp`));
       frames = createFrames(urls, () => p > 0.36 && p < 0.85 && request(true));
@@ -271,7 +272,9 @@ export function Story() {
     };
     const onScroll = () => request();
     redraw.current = () => request(true);
+    const onOpened = () => request(true);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("opened", onOpened);
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
     const io = new IntersectionObserver(
@@ -287,6 +290,7 @@ export function Story() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("opened", onOpened);
       ro.disconnect();
       io.disconnect();
       frames?.stop();
