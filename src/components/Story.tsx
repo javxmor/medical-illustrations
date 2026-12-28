@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { asset, key } from "@/lib/content";
+import { fitting } from "@/lib/clip";
 import { createFrames, type Frames } from "@/lib/frames";
 import { TAU, clamp, ease, lerp, prefersReducedMotion, seg } from "@/lib/motion";
 
@@ -123,7 +124,7 @@ export function Story() {
     const loadFrames = () => {
       // the opening of the page goes first: this waits for it, unless the reader is already here
       if (frames || (!document.body.classList.contains("opened") && section.getBoundingClientRect().top > stage.clientHeight * 0.5)) return;
-      const url = asset(`film/film${stage.clientWidth < 900 ? "-s" : ""}`);
+      const url = asset(`film/film${fitting(stage.clientWidth < 900)}`);
       frames = createFrames(url, FRAMES, () => p > 0.36 && p < 0.85 && request(true));
       bodyRef.current!.decode().catch(() => undefined); // ready before the leg comes in
     };

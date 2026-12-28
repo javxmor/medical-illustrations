@@ -1,5 +1,5 @@
 /** A run of pictures packed as light video (HEVC or H.264), one coded picture after another, so it can be played as it arrives or scrubbed. */
-type Head = { codec: string; description: string; width: number; height: number; fps: number; alpha: boolean; sizes: number[]; keys: number[] };
+type Head = { codec: string; description: string; width: number; height: number; fps: number; alpha: boolean | "below"; sizes: number[]; keys: number[] };
 export type Clip = Head & {
   count: number;
   /** How many pictures have arrived, from the first one. */
@@ -13,7 +13,7 @@ export type Clip = Head & {
 /** The files to try for a clip, best first: HEVC looks the same at a smaller size, and Apple devices decode it. */
 export async function clipFiles(base: string) {
   if (typeof VideoDecoder !== "function") return [];
-  const hevc = await VideoDecoder.isConfigSupported({ codec: "hvc1.1.6.L150.B0", codedWidth: 1600, codedHeight: 1600 }).then((r) => r.supported, () => false);
+  const hevc = await VideoDecoder.isConfigSupported({ codec: "hvc1.1.6.L150.B0", codedWidth: 2880, codedHeight: 1440 }).then((r) => r.supported, () => false);
   return [...(hevc ? [`${base}.hevc.clip`] : []), `${base}.clip`];
 }
 
@@ -21,7 +21,7 @@ export async function clipFiles(base: string) {
  * Whether the connection carries the full opening, about 1 MB, while the page comes in. It is read off how long the page's
  * own script took to arrive, and remembered for the visits where the script comes from the browser's cache.
  */
-export function fastEnough() {
+function fastEnough() {
   try {
     const script = (performance.getEntriesByType("resource") as PerformanceResourceTiming[]).find((r) => /\/assets\/index-.*\.js$/.test(r.name));
     if (script && script.transferSize > 20000) localStorage.setItem("midline-mbps", String((script.transferSize * 8) / 1000 / (script.responseEnd - script.requestStart)));
@@ -30,6 +30,9 @@ export function fastEnough() {
     return true;
   }
 }
+
+/** The ending of the file that fits this visit: phones, slow connections, or none for the full one. */
+export const fitting = (small: boolean) => (small ? "-s" : fastEnough() ? "" : "-lite");
 
 const wait = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 
