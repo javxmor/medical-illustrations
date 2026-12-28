@@ -95,10 +95,10 @@ export function Board() {
         <button className="sheet" ref={sheetRef} onClick={() => show(board)} aria-label="Open the board">
           <picture>
             <source media="(max-width: 899px)" srcSet={asset("plates/three-steps-m.webp")} />
-            <img ref={thumbRef(board.id)} src={board.image} loading="lazy" decoding="async" alt={board.alt} />
+            <img loading="lazy" ref={thumbRef(board.id)} src={board.image} decoding="async" alt={board.alt} />
           </picture>
           {/* on a phone the board is lighter, and only the close-up it opens on comes in full detail */}
-          <img className="zoom" src={asset("plates/three-steps-zoom.webp")} loading="lazy" decoding="async" alt="" />
+          <img loading="lazy" className="zoom" src={asset("plates/three-steps-zoom.webp")} decoding="async" alt="" />
           <span className="dim wide" aria-hidden="true">40 in</span>
           <span className="dim tall" aria-hidden="true">30 in</span>
         </button>

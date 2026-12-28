@@ -23,7 +23,7 @@ export function Cases() {
             aria-label={`${c.level}: ${c.finding}. Open the board`}
           >
             <span className="shot">
-              <img ref={thumbRef(c.id)} src={c.crop} alt="" loading="lazy" />
+              <img loading="lazy" ref={thumbRef(c.id)} src={c.crop} alt="" />
             </span>
             <span className="label">
               <strong>{c.level}</strong>

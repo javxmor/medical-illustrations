@@ -25,14 +25,14 @@ export function Process() {
         <div className="making" data-step={active}>
           <div className="easel" aria-hidden="true">
             <div className="work">
-              <img src={asset("img/step-1.webp")} alt="" loading="lazy" />
-              <img className="paint" src={asset("img/step-3.webp")} alt="" loading="lazy" />
-              <img className="trace" src={asset("img/step-2.webp")} alt="" loading="lazy" />
+              <img loading="lazy" src={asset("img/step-1.webp")} alt="" />
+              <img loading="lazy" className="paint" src={asset("img/step-3.webp")} alt="" />
+              <img loading="lazy" className="trace" src={asset("img/step-2.webp")} alt="" />
               {labels.map(([name, x, y]) => (
                 <b key={name} style={{ left: `${x}%`, top: `${y}%` }}>{name}</b>
               ))}
             </div>
-            <img className="proof" src={asset("plates/three-steps-m.webp")} alt="" loading="lazy" />
+            <img loading="lazy" className="proof" src={asset("plates/three-steps-m.webp")} alt="" />
           </div>
           <ol ref={listRef}>
             {steps.map(([title, text], i) => (

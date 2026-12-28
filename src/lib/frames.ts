@@ -1,12 +1,14 @@
 import { readPack } from "./pack";
 
 type Picture = ImageBitmap | HTMLImageElement;
-const STEP = 12; // one frame in every STEP stays decoded, as a stand-in anywhere in the sequence
+const GROUP = 8; // the clips are coded in groups of this many frames, and a group is decoded whole
+const STEP = 16; // one frame in every STEP stays decoded, as a stand-in anywhere in the sequence
 const width = (p: Picture) => ("naturalWidth" in p ? p.naturalWidth : p.width);
 
 /**
  * A film scrubbed by scroll. A worker decodes the frames around the current one, so drawing never waits for a
  * picture to be decoded, and the rest stay compressed so a phone does not run out of memory.
+ * `url` has no ending: `.clip` is light video, `.bin` the separate pictures for browsers that cannot decode the clip.
  */
 export function createFrames(url: string, count: number, onReady: () => void) {
   const have = new Map<number, Picture>();
@@ -21,7 +23,7 @@ export function createFrames(url: string, count: number, onReady: () => void) {
     worker?.terminate();
     worker = null;
     keep = new Set(Array(count).keys());
-    void readPack(url, (i, blob) => {
+    void readPack(`${url}.bin`, (i, blob) => {
       if (stopped || have.has(i)) return;
       const im = new Image();
       im.src = URL.createObjectURL(blob);
@@ -69,8 +71,11 @@ export function createFrames(url: string, count: number, onReady: () => void) {
         const dir = i >= center ? 1 : -1;
         center = i;
         const list: number[] = [];
-        for (let k = 0; k <= 14; k++) list.push(i + k * dir);
-        for (let k = 1; k <= 5; k++) list.push(i - k * dir);
+        const group = (n: number) => {
+          const g = Math.floor(n / GROUP) * GROUP;
+          for (let k = 0; k < GROUP; k++) list.push(dir > 0 ? g + k : g + GROUP - 1 - k);
+        };
+        for (const n of [i, i + 8 * dir, i + 16 * dir, i - 4 * dir]) group(n);
         for (let k = 0; k < count; k += STEP) list.push(k);
         want([...new Set(list)].filter((k) => k >= 0 && k < count));
       }

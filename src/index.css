@@ -89,16 +89,13 @@ header .btn{height:46px;padding:0 20px;font-size:15px}
 .art{--s:max(112svh,60vw);position:absolute;width:var(--s);height:var(--s);right:calc(var(--s)*-.12);top:50%;margin-top:calc(var(--s)*-.5);opacity:0;transition:opacity .7s}
 .ready .art{opacity:1}
 .art canvas,.art img{position:absolute;inset:0;width:100%;height:100%}
-.art video{position:absolute;left:50%;top:50%;width:4px;height:2px;opacity:0;pointer-events:none}
-.art img{opacity:0}
-/* the first picture of the opening waits here until the canvas moves */
-.art .start{opacity:1}
-[data-moving=true] .art .start,[data-done=true] .art .start{opacity:0;transition:none}
-[data-moving=false][data-done=true] .art .start{transition:opacity .7s}
-[data-moving=false][data-done=true] .art img:not(.start){transition:opacity .7s}
-@media(prefers-reduced-motion:reduce){.art .start{display:none}}
-[data-done=true] .art img{opacity:1;transition:opacity .25s}
+/* the first picture of the opening waits until the canvas moves; the last one takes over when it is here */
+.art .end{opacity:0}
+[data-moving=true] .start,[data-done=true] .start{opacity:0}
+[data-moving=false][data-done=true] .art img{transition:opacity .7s}
+[data-done=true] .art .end{opacity:1;transition:opacity .25s}
 [data-done=true] .art canvas{opacity:0;transition:opacity .2s .25s}
+@media(prefers-reduced-motion:reduce){.art .start{display:none}}
 .tag{position:absolute;font-weight:620;font-size:16px;line-height:1.2;white-space:nowrap;opacity:0}
 .tag::after{content:"";position:absolute;left:calc(100% + 12px);top:50%;width:56px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
 .tag.disc{right:calc(84% + 68px);top:62%}
@@ -133,7 +130,7 @@ h1>span:nth-child(2)>span{transition-delay:.08s}h1>span:nth-child(3)>span{transi
   .foot p{font-size:16px;line-height:1.4}
   .foot .btn,.foot small,.tag{display:none}
   .art{--s:min(116vw,54svh);right:-2vw;top:auto;bottom:-2svh;margin-top:0}
-  .art img{mask-image:linear-gradient(transparent,#000 15%)}
+  .art canvas,.art img{mask-image:linear-gradient(transparent,#000 15%)}
 }
 
 /* the story: one pinned picture, driven by scroll */

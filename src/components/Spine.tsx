@@ -17,7 +17,7 @@ export function Spine() {
     let raf = 0, p = -1, last = 0, slack = 0, shown: unknown = null;
 
     const load = () => {
-      frames = createFrames(asset(`film/roll${innerWidth < 900 ? "-s" : ""}.bin`), FRAMES, request);
+      frames = createFrames(asset(`film/roll${innerWidth < 900 ? "-s" : ""}`), FRAMES, request);
       request();
     };
 
