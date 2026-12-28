@@ -106,9 +106,8 @@ export function Story() {
     const loadFrames = () => {
       // the opening of the page goes first: this waits for it, unless the reader is already here
       if (frames || (!document.body.classList.contains("opened") && section.getBoundingClientRect().top > stage.clientHeight * 0.5)) return;
-      const folder = stage.clientWidth < 900 ? "film/s" : "film";
-      const urls = Array.from({ length: FRAMES }, (_, i) => asset(`${folder}/${String(i).padStart(3, "0")}.webp`));
-      frames = createFrames(urls, () => p > 0.36 && p < 0.85 && request(true));
+      const url = asset(`film/film${stage.clientWidth < 900 ? "-s" : ""}.bin`);
+      frames = createFrames(url, FRAMES, () => p > 0.36 && p < 0.85 && request(true));
       bodyRef.current!.decode().catch(() => undefined); // ready before the leg comes in
     };
 

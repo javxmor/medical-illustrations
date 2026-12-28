@@ -1,3 +1,6 @@
+import { createFrames } from "./frames";
+import { clamp, seg } from "./motion";
+
 /**
  * Plays a video whose left half is the picture, over the sky color, and whose right half is its transparency.
  * The sky is taken back out on the canvas, so no edge shows if the browser decodes that color slightly off. The browser decodes it in hardware, so it keeps the pace of the screen, and it sits on any color.
@@ -78,6 +81,64 @@ export async function loadOpening(canvas: HTMLCanvasElement, video: HTMLVideoEle
           raf = requestAnimationFrame(tick);
         };
         video.play().then(() => (raf = requestAnimationFrame(tick)), no);
+      }),
+  };
+}
+
+/** The same opening from separate pictures, for a browser that will not play the video by itself (battery saver, for one). */
+export async function loadFrames(canvas: HTMLCanvasElement, url: string, [count, first, last]: [number, number, number], fade: number, ms: number): Promise<Opening> {
+  // a canvas that already served the video cannot change to plain drawing
+  const plain = canvas.cloneNode() as HTMLCanvasElement;
+  canvas.style.display = "none";
+  canvas.after(plain);
+  const ctx = plain.getContext("2d")!;
+  const film = createFrames(url, count, () => undefined);
+  const born = performance.now();
+  let raf = 0;
+  const show = (i: number) => {
+    const im = film.at(i);
+    if (!im) return false;
+    const n = film.width(im);
+    if (plain.width !== n) plain.width = plain.height = n;
+    ctx.globalCompositeOperation = "copy";
+    ctx.drawImage(im, 0, 0);
+    if (fade) {
+      const g = ctx.createLinearGradient(0, 0, 0, n * fade);
+      g.addColorStop(0, "#000");
+      g.addColorStop(1, "transparent");
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, n, n * fade);
+    }
+    return true;
+  };
+  await new Promise<void>((ok, no) => {
+    const wait = () => {
+      const late = performance.now() - born > 4000;
+      if (show(first) && (film.complete() || late)) return ok();
+      if (late) {
+        film.stop();
+        return no(new Error("frames"));
+      }
+      raf = requestAnimationFrame(wait);
+    };
+    wait();
+  });
+  return {
+    stop() {
+      cancelAnimationFrame(raf);
+      film.stop();
+    },
+    play: () =>
+      new Promise<void>((ok) => {
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = clamp((now - start) / ms, 0, 1);
+          show(Math.round(first + seg(t, 0, 1) * (last - first)));
+          if (t < 1) raf = requestAnimationFrame(tick);
+          else ok();
+        };
+        raf = requestAnimationFrame(tick);
       }),
   };
 }

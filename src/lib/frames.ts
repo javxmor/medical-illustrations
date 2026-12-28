@@ -1,3 +1,5 @@
+import { readPack } from "./pack";
+
 type Picture = ImageBitmap | HTMLImageElement;
 const STEP = 12; // one frame in every STEP stays decoded, as a stand-in anywhere in the sequence
 const width = (p: Picture) => ("naturalWidth" in p ? p.naturalWidth : p.width);
@@ -6,22 +8,23 @@ const width = (p: Picture) => ("naturalWidth" in p ? p.naturalWidth : p.width);
  * A film scrubbed by scroll. A worker decodes the frames around the current one, so drawing never waits for a
  * picture to be decoded, and the rest stay compressed so a phone does not run out of memory.
  */
-export function createFrames(urls: string[], onReady: () => void) {
+export function createFrames(url: string, count: number, onReady: () => void) {
   const have = new Map<number, Picture>();
   let worker: Worker | null = null;
   let keep = new Set<number>();
   let center = -1;
   let loaded = 0;
+  let stopped = false;
 
   // browsers without module workers or createImageBitmap: plain images, decoded ahead by the browser
   const plain = () => {
     worker?.terminate();
     worker = null;
-    keep = new Set(urls.keys());
-    urls.forEach((url, i) => {
-      if (have.has(i)) return;
+    keep = new Set(Array(count).keys());
+    void readPack(url, (i, blob) => {
+      if (stopped || have.has(i)) return;
       const im = new Image();
-      im.src = url;
+      im.src = URL.createObjectURL(blob);
       im.decode().then(() => {
         have.set(i, im);
         onReady();
@@ -43,7 +46,7 @@ export function createFrames(urls: string[], onReady: () => void) {
       have.set(data.i, data.bitmap);
       onReady();
     };
-    worker.postMessage({ urls: urls.map((u) => new URL(u, location.href).href) });
+    worker.postMessage({ url: new URL(url, location.href).href });
   } catch {
     plain();
   }
@@ -68,17 +71,17 @@ export function createFrames(urls: string[], onReady: () => void) {
         const list: number[] = [];
         for (let k = 0; k <= 14; k++) list.push(i + k * dir);
         for (let k = 1; k <= 5; k++) list.push(i - k * dir);
-        for (let k = 0; k < urls.length; k += STEP) list.push(k);
-        want([...new Set(list)].filter((k) => k >= 0 && k < urls.length));
+        for (let k = 0; k < count; k += STEP) list.push(k);
+        want([...new Set(list)].filter((k) => k >= 0 && k < count));
       }
-      for (let k = 0; k < urls.length; k++) {
+      for (let k = 0; k < count; k++) {
         const p = have.get(i - k) ?? have.get(i + k);
         if (p) return p;
       }
       return null;
     },
     /** Whether every frame has been downloaded. */
-    complete: () => (worker ? loaded : have.size) >= urls.length,
+    complete: () => (worker ? loaded : have.size) >= count,
     /** Frees the decoded frames while the film is far from the screen. */
     rest() {
       if (center < 0) return;
@@ -86,6 +89,7 @@ export function createFrames(urls: string[], onReady: () => void) {
       want([]);
     },
     stop() {
+      stopped = true;
       want([]);
       worker?.terminate();
     },
