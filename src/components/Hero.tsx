@@ -3,6 +3,7 @@ import { Btn } from "./Btn";
 import { start } from "@/assets/injury";
 import { asset } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
+import { clipFiles, fastEnough } from "@/lib/clip";
 import { loadFrames, loadOpening, type Opening } from "@/lib/opening";
 
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
@@ -46,11 +47,16 @@ export function Hero() {
     };
     const run = async () => {
       if (!prefersReducedMotion()) {
-        try {
-          await loadOpening(canvas, asset(`film/opening${tail}.clip`), sharpen).then(play);
-        } catch {
+        const files = await clipFiles(asset(`film/opening${tail || (fastEnough() ? "" : "-lite")}`));
+        const ways = [
+          ...files.map((file) => () => loadOpening(canvas, file, sharpen)),
+          () => loadFrames(canvas, asset(`film/film${tail}`), [120, 36, 86], 3200),
+        ];
+        for (const way of ways) {
+          if (gone) return;
+          const ok = await way().then(play).then(() => true, () => false);
+          if (ok) break;
           opening?.stop();
-          if (!gone) await loadFrames(canvas, asset(`film/film${tail}`), [120, 36, 86], 3200).then(play);
         }
       }
       if (gone) return;

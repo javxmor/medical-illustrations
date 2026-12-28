@@ -91,7 +91,6 @@ export function loadOpening(canvas: HTMLCanvasElement, url: string, onLoaded: ()
   };
 
   return new Promise<Opening>((ok, no) => {
-    if (typeof VideoDecoder !== "function") return no(new Error("no decoder"));
     const asked = performance.now();
     readClip(url, (c) => {
       clip = c;
