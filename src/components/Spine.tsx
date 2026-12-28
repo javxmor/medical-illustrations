@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { asset } from "@/lib/content";
+import { fitting } from "@/lib/clip";
 import { createFrames, type Frames } from "@/lib/frames";
 import { TAU, clamp, ease, prefersReducedMotion } from "@/lib/motion";
 
@@ -17,7 +18,7 @@ export function Spine() {
     let raf = 0, p = -1, last = 0, slack = 0, shown: unknown = null;
 
     const load = () => {
-      frames = createFrames(asset(`film/roll${innerWidth < 900 ? "-s" : ""}`), FRAMES, request);
+      frames = createFrames(asset(`film/roll${fitting(innerWidth < 900)}`), FRAMES, request);
       request();
     };
 

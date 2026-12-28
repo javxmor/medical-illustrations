@@ -27,28 +27,33 @@ async function fromClip(url: string) {
     for (let k = 0; k < c.length; k += 4) c[k + 3] = (a[k] - 8) * 1.07;
     post(i, await createImageBitmap(color), small);
   };
-  decode = () => {
+  const next = () => {
     const c = clip;
-    if (busy || !c) return;
+    if (!c) return;
     const groups = c.keys.map((k, n) => [k, c.keys[n + 1] ?? c.count]);
     const i = wanted.find((n) => groups.some(([a, b]) => n >= a && n < b && b <= c.have));
-    if (i === undefined) return;
-    const [a, b] = groups.find(([x, y]) => i >= x && i < y)!;
-    busy = true;
+    return i === undefined ? i : groups.find(([a, b]) => i >= a && i < b)!;
+  };
+  const group = async () => {
+    const c = clip!, [a, b] = next() ?? [0, 0];
     small = half;
-    try {
-      board ??= new OffscreenCanvas(c.width, c.height).getContext("2d", { willReadFrequently: true })!;
-      decoder ??= clipDecoder(c, (f, n) => {
-        if (wanted.includes(n)) jobs.push(join(f, n));
-        else f.close();
-      }, fail);
-      for (let n = a; n < b; n++) decoder.decode(c.chunk(n));
-    } catch (e) {
-      return fail(e);
-    }
-    decoder.flush().then(() => Promise.all(jobs.splice(0))).then(() => {
+    board ??= new OffscreenCanvas(c.width, c.height).getContext("2d", { willReadFrequently: true })!;
+    decoder ??= clipDecoder(c, (f, n) => {
+      if (wanted.includes(n)) jobs.push(join(f, n));
+      else f.close();
+    }, fail);
+    for (let n = a; n < b; n++) decoder.decode(c.chunk(n));
+    await decoder.flush();
+    await Promise.all(jobs.splice(0));
+    if (!small || half) wanted = wanted.filter((n) => n < a || n >= b); // else they came small, and are now wanted whole
+  };
+  decode = () => {
+    if (busy || !next()) return;
+    busy = true;
+    // one clip at a time: WebKit scrambles pictures when two workers decode at once
+    const turn = navigator.locks ? navigator.locks.request("clip", group) : group();
+    turn.then(() => {
       busy = false;
-      if (!small || half) wanted = wanted.filter((n) => n < a || n >= b); // else they came small, and are now wanted whole
       decode();
     }).catch(fail);
   };
