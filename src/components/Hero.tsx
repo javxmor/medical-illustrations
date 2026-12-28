@@ -1,54 +1,63 @@
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./Btn";
+import copy from "@/assets/injury";
 import { asset } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
-import { loadOpening, type Opening } from "@/lib/opening";
+import { loadFrames, loadOpening, type Opening } from "@/lib/opening";
 
-const PATIENCE = 7000; // ms: past this, or if the video cannot play, the finished picture shows right away
+const PATIENCE = 5000; // ms: past this the finished picture shows without the opening
+const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 
 /** The first screen: the spine turns and opens on the injured disc, over a field of color. */
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const [done, setDone] = useState(prefersReducedMotion);
+  const [done, setDone] = useState(false);
+  const [spare, setSpare] = useState(false); // the picture file did not load: use the copy that travels with the page
 
   useEffect(() => {
-    // the rest of the page starts its own downloads once the opening is over
-    if (done) {
-      document.body.classList.add("opened");
-      window.dispatchEvent(new Event("opened"));
-      return;
-    }
-    let opening: Opening | null = null, gone = false, poll = 0;
-    const finish = () => {
-      if (gone) return;
-      gone = true;
-      clearTimeout(limit);
-      clearInterval(poll);
-      // the sharp picture is decoded before it takes over, so the change does not skip
-      imageRef.current!.decode().catch(() => undefined).then(() => setDone(true));
+    const image = imageRef.current!, small = innerWidth < 900;
+    let opening: Opening | null = null, gone = false;
+
+    const opened = async () => {
+      while (!gone && !document.body.classList.contains("ready")) await pause(50);
     };
-    const limit = window.setTimeout(finish, PATIENCE);
-    const small = innerWidth < 900;
-    loadOpening(canvasRef.current!, videoRef.current!, asset(`film/opening${small ? "-s" : ""}.mp4`), small ? 0.15 : 0).then((o) => {
+    const run = async (load: Promise<Opening>) => {
+      const o = await load;
       if (gone) return o.stop();
       opening = o;
-      imageRef.current!.decode().catch(() => undefined);
-      poll = window.setInterval(() => {
-        if (!document.body.classList.contains("ready")) return;
-        clearInterval(poll);
-        clearTimeout(limit);
-        poll = window.setTimeout(() => o.play().then(finish, finish), 350);
-      }, 50);
-    }, finish);
+      await opened();
+      await pause(350);
+      if (!gone) await o.play();
+    };
+    const video = () => run(loadOpening(canvasRef.current!, videoRef.current!, asset(`film/opening${small ? "-s" : ""}.mp4`), small ? 0.15 : 0));
+    const frames = () => {
+      opening?.stop();
+      return run(loadFrames(canvasRef.current!, asset(`film/film${small ? "-s" : ""}.bin`), [120, 36, 86], small ? 0.15 : 0, 3200));
+    };
+    const finish = async () => {
+      if (gone) return;
+      gone = true;
+      // decoded before it takes over: the change does not skip, and a picture that fails is never shown
+      const sharp = await Promise.race([image.decode().then(() => true, () => false), pause(2500).then(() => image.naturalWidth > 0)]);
+      if (!sharp) setSpare(true);
+      setDone(true);
+      document.body.classList.add("opened");
+      window.dispatchEvent(new Event("opened"));
+      window.setTimeout(() => opening?.stop(), 1000);
+    };
+
+    if (prefersReducedMotion()) void finish();
+    else {
+      image.decode().catch(() => undefined);
+      void Promise.race([video().catch(frames).catch(() => undefined), pause(PATIENCE).then(() => (opening ? pause(6000) : undefined))]).then(finish);
+    }
     return () => {
       gone = true;
-      clearTimeout(limit);
-      clearInterval(poll);
       opening?.stop();
     };
-  }, [done]);
+  }, []);
 
   return (
     <section className="hero" id="top" data-tone="sky" data-done={done}>
@@ -56,8 +65,8 @@ export function Hero() {
         <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         <canvas ref={canvasRef} aria-hidden="true" />
         <picture>
-          <source media="(max-width: 899px)" srcSet={asset("img/s/injury.webp")} />
-          <img ref={imageRef} src={asset("img/injury.webp")} decoding="async" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
+          {!spare && <source media="(max-width: 899px)" srcSet={asset("img/s/injury.webp")} />}
+          <img ref={imageRef} src={spare ? copy : asset("img/injury.webp")} onError={() => setSpare(true)} decoding="async" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
         </picture>
         <span className="tag disc">L5-S1 disc</span>
         <span className="tag root">S1 nerve root</span>

@@ -17,9 +17,7 @@ export function Spine() {
     let raf = 0, p = -1, last = 0, slack = 0, shown: unknown = null;
 
     const load = () => {
-      const folder = innerWidth < 900 ? "roll/s" : "roll";
-      const all = Array.from({ length: FRAMES }, (_, i) => asset(`${folder}/${String(i).padStart(3, "0")}.webp`));
-      frames = createFrames(still ? all.slice(-1) : all, request);
+      frames = createFrames(asset(`film/roll${innerWidth < 900 ? "-s" : ""}.bin`), FRAMES, request);
       request();
     };
 
@@ -36,7 +34,7 @@ export function Spine() {
       if (Math.abs(t - p) < 0.001) p = t;
       last = p === t ? 0 : now;
       canvas.style.transform = `translate3d(${-slack * p}px, 0, 0)`;
-      const im = frames?.at(still ? 0 : Math.round(p * (FRAMES - 1)));
+      const im = frames?.at(Math.round(p * (FRAMES - 1)));
       if (im && im !== shown) {
         shown = im;
         const w = frames!.width(im);
