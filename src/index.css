@@ -91,6 +91,12 @@ header .btn{height:46px;padding:0 20px;font-size:15px}
 .art canvas,.art img{position:absolute;inset:0;width:100%;height:100%}
 .art video{position:absolute;left:50%;top:50%;width:4px;height:2px;opacity:0;pointer-events:none}
 .art img{opacity:0}
+/* the first picture of the opening waits here until the canvas moves */
+.art .start{opacity:1}
+[data-moving=true] .art .start,[data-done=true] .art .start{opacity:0;transition:none}
+[data-moving=false][data-done=true] .art .start{transition:opacity .7s}
+[data-moving=false][data-done=true] .art img:not(.start){transition:opacity .7s}
+@media(prefers-reduced-motion:reduce){.art .start{display:none}}
 [data-done=true] .art img{opacity:1;transition:opacity .25s}
 [data-done=true] .art canvas{opacity:0;transition:opacity .2s .25s}
 .tag{position:absolute;font-weight:620;font-size:16px;line-height:1.2;white-space:nowrap;opacity:0}

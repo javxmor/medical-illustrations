@@ -11,7 +11,7 @@ const vec3 sky=vec3(.749,.827,.953);
 void main(){float x=clamp(v.x*.5,.001,.499);float a=texture2D(t,vec2(x+.5,v.y)).g;vec3 c=texture2D(t,vec2(x,v.y)).rgb;
 gl_FragColor=vec4(max(c-(1.-a)*sky,0.),a)*smoothstep(0.,.04,a)*smoothstep(0.,fade,v.y)*smoothstep(0.,.06,v.x);}`;
 
-export type Opening = { play: () => Promise<void>; stop: () => void };
+export type Opening = { /** Calls back when the picture starts to move. */ play: (onMove: () => void) => Promise<void>; stop: () => void };
 
 /** Resolves once the whole video is here and its first picture is on the canvas. */
 export async function loadOpening(canvas: HTMLCanvasElement, video: HTMLVideoElement, url: string, fade: number): Promise<Opening> {
@@ -64,16 +64,28 @@ export async function loadOpening(canvas: HTMLCanvasElement, video: HTMLVideoEle
     video.src = local;
     video.load();
   });
-  draw();
+  // some browsers hand over an empty picture at first: the spine crosses this point, so it must be solid
+  const dot = new Uint8Array(4);
+  for (let i = 0; ; i++) {
+    draw();
+    gl.readPixels(Math.round(canvas.width * 0.45), Math.round(canvas.height * 0.5), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
+    if (dot[3] > 200) break;
+    if (stopped || i > 15) {
+      stop();
+      throw new Error("empty video");
+    }
+    await new Promise((ok) => window.setTimeout(ok, 60));
+  }
 
   return {
     stop,
-    play: () =>
+    play: (onMove) =>
       new Promise<void>((ok, no) => {
         let at = -1;
         const tick = () => {
           if (stopped) return;
           if (video.currentTime !== at) {
+            if (at >= 0) onMove();
             at = video.currentTime;
             draw();
           }
@@ -89,6 +101,7 @@ export async function loadOpening(canvas: HTMLCanvasElement, video: HTMLVideoEle
 export async function loadFrames(canvas: HTMLCanvasElement, url: string, [count, first, last]: [number, number, number], fade: number, ms: number): Promise<Opening> {
   // a canvas that already served the video cannot change to plain drawing
   const plain = canvas.cloneNode() as HTMLCanvasElement;
+  plain.style.display = "";
   canvas.style.display = "none";
   canvas.after(plain);
   const ctx = plain.getContext("2d")!;
@@ -129,9 +142,10 @@ export async function loadFrames(canvas: HTMLCanvasElement, url: string, [count,
       cancelAnimationFrame(raf);
       film.stop();
     },
-    play: () =>
+    play: (onMove) =>
       new Promise<void>((ok) => {
         const start = performance.now();
+        onMove();
         const tick = (now: number) => {
           const t = clamp((now - start) / ms, 0, 1);
           show(Math.round(first + seg(t, 0, 1) * (last - first)));
