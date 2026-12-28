@@ -1,58 +1,76 @@
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./Btn";
-import copy from "@/assets/injury";
+import { end, start } from "@/assets/injury";
 import { asset } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { loadFrames, loadOpening, type Opening } from "@/lib/opening";
 
-const PATIENCE = 5000; // ms: past this the finished picture shows without the opening
+const PATIENCE = 8000; // ms: past this the finished picture takes over without the opening
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
+const tell = (what: "settled" | "opened") => {
+  document.body.classList.add(what);
+  window.dispatchEvent(new Event(what));
+};
 
 /** The first screen: the spine turns and opens on the injured disc, over a field of color. */
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
+  const [moving, setMoving] = useState(false);
   const [done, setDone] = useState(false);
-  const [spare, setSpare] = useState(false); // the picture file did not load: use the copy that travels with the page
+  const [picture, setPicture] = useState(end); // the small copy, until the sharp one is here
 
   useEffect(() => {
-    const image = imageRef.current!, small = innerWidth < 900;
+    const small = innerWidth < 900, fade = small ? 0.15 : 0, tail = small ? "-s" : "";
     let opening: Opening | null = null, gone = false;
 
-    const opened = async () => {
-      while (!gone && !document.body.classList.contains("ready")) await pause(50);
+    const keep = (o: Opening) => {
+      if (gone) o.stop();
+      else opening = o;
+      return o;
     };
-    const run = async (load: Promise<Opening>) => {
-      const o = await load;
-      if (gone) return o.stop();
-      opening = o;
-      await opened();
+    const video = () => loadOpening(canvasRef.current!, videoRef.current!, asset(`film/opening${tail}.mp4`), fade).then(keep);
+    const frames = () => loadFrames(canvasRef.current!, asset(`film/film${tail}.bin`), [120, 36, 86], fade, 3200).then(keep);
+    const within = (ms: number, work: Promise<unknown>) => Promise.race([work, pause(ms).then(() => Promise.reject(new Error("late")))]);
+
+    // the video has the connection to itself; the rest of the pictures start when it is here, or when it will not come
+    const sharpen = async () => {
+      tell("settled");
+      const image = new Image(), url = asset(small ? "img/s/injury.webp" : "img/injury.webp");
+      for (const wait of [0, 4000, 12000]) {
+        await pause(wait);
+        image.src = url;
+        // decoded before it takes over, so the change is not seen
+        if (await image.decode().then(() => true, () => false)) return setPicture(url);
+      }
+    };
+    const play = async () => {
+      while (!gone && (document.hidden || !document.body.classList.contains("ready"))) await pause(50);
       await pause(350);
-      if (!gone) await o.play();
+      if (!gone) await within(6000, opening!.play(() => setMoving(true)));
     };
-    const video = () => run(loadOpening(canvasRef.current!, videoRef.current!, asset(`film/opening${small ? "-s" : ""}.mp4`), small ? 0.15 : 0));
-    const frames = () => {
-      opening?.stop();
-      return run(loadFrames(canvasRef.current!, asset(`film/film${small ? "-s" : ""}.bin`), [120, 36, 86], small ? 0.15 : 0, 3200));
-    };
-    const finish = async () => {
+    const run = async () => {
+      if (!prefersReducedMotion()) {
+        try {
+          await within(PATIENCE, video().catch(frames));
+          void sharpen();
+          await play().catch(async () => {
+            opening?.stop();
+            await within(PATIENCE, frames());
+            await play();
+          });
+        } catch {
+          /* the finished picture takes over */
+        }
+      }
       if (gone) return;
       gone = true;
-      // decoded before it takes over: the change does not skip, and a picture that fails is never shown
-      const sharp = await Promise.race([image.decode().then(() => true, () => false), pause(2500).then(() => image.naturalWidth > 0)]);
-      if (!sharp) setSpare(true);
+      if (!document.body.classList.contains("settled")) void sharpen();
       setDone(true);
-      document.body.classList.add("opened");
-      window.dispatchEvent(new Event("opened"));
+      tell("opened");
       window.setTimeout(() => opening?.stop(), 1000);
     };
-
-    if (prefersReducedMotion()) void finish();
-    else {
-      image.decode().catch(() => undefined);
-      void Promise.race([video().catch(frames).catch(() => undefined), pause(PATIENCE).then(() => (opening ? pause(6000) : undefined))]).then(finish);
-    }
+    void run();
     return () => {
       gone = true;
       opening?.stop();
@@ -60,14 +78,12 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="hero" id="top" data-tone="sky" data-done={done}>
+    <section className="hero" id="top" data-tone="sky" data-moving={moving} data-done={done}>
       <div className="art">
+        <img className="start" src={start} decoding="sync" alt="" />
         <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         <canvas ref={canvasRef} aria-hidden="true" />
-        <picture>
-          {!spare && <source media="(max-width: 899px)" srcSet={asset("img/s/injury.webp")} />}
-          <img ref={imageRef} src={spare ? copy : asset("img/injury.webp")} onError={() => setSpare(true)} decoding="async" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
-        </picture>
+        <img src={picture} decoding="sync" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
         <span className="tag disc">L5-S1 disc</span>
         <span className="tag root">S1 nerve root</span>
       </div>

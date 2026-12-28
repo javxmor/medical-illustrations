@@ -16,8 +16,9 @@ export function Header() {
   const markRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLAnchorElement>(null);
+  // a page that already took long to arrive goes straight to its content
   const [intro, setIntro] = useState<"in" | "out" | "gone">(() =>
-    prefersReducedMotion() || seen() || window.scrollY > 40 || window.location.hash ? "gone" : "in",
+    prefersReducedMotion() || seen() || window.scrollY > 40 || window.location.hash || performance.now() > 2500 ? "gone" : "in",
   );
   const [hidden, setHidden] = useState(false);
   const [tone, setTone] = useState("sky");

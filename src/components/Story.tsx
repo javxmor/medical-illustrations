@@ -72,6 +72,22 @@ function camera(r: Rect, ratio: number, cx: number, cy: number, visible: number,
   return { left: r.x + r.w / 2 - x * w, top: r.y + r.h / 2 - y * h, w, h };
 }
 
+/** The first screen has the connection to itself until its opening is here, or until the reader moves on. */
+function useSettled() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const go = () => setOn(true);
+    if (window.scrollY > 0 || document.body.classList.contains("settled")) return go();
+    window.addEventListener("settled", go);
+    window.addEventListener("scroll", go, { passive: true });
+    return () => {
+      window.removeEventListener("settled", go);
+      window.removeEventListener("scroll", go);
+    };
+  }, []);
+  return on || undefined;
+}
+
 /**
  * One scan followed all the way: grey MRI, color, the injured level, 3D, the opened disc, the leg.
  * The section is pinned and scroll drives the camera. The slice lives in a frame; the 3D and the leg stand free on the page.
@@ -81,6 +97,7 @@ export function Story() {
   const stageRef = useRef<HTMLDivElement>(null);
   const sliceRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const on = useSettled();
   const greyRef = useRef<HTMLImageElement>(null);
   const colorRef = useRef<HTMLImageElement>(null);
   const colorClipRef = useRef<HTMLDivElement>(null);
@@ -354,15 +371,15 @@ export function Story() {
         <div className="media">
           <div className="slice" ref={sliceRef}>
             <picture>
-              <source media="(max-width: 899px)" srcSet={asset("img/s/slice-mri.webp")} />
-              <img ref={greyRef} src={asset("img/slice-mri.webp")} alt="Side view of a lumbar spine MRI, in greys" />
+              <source media="(max-width: 899px)" srcSet={on && asset("img/s/slice-mri.webp")} />
+              <img ref={greyRef} src={on && asset("img/slice-mri.webp")} alt="Side view of a lumbar spine MRI, in greys" />
             </picture>
             <div className="color-clip" ref={colorClipRef}>
               <picture>
-                <source media="(max-width: 899px)" srcSet={asset("img/s/slice-color.webp")} />
+                <source media="(max-width: 899px)" srcSet={on && asset("img/s/slice-color.webp")} />
                 <img
                   ref={colorRef}
-                  src={asset("img/slice-color.webp")}
+                  src={on && asset("img/slice-color.webp")}
                   alt="The same MRI slice with bone, discs, nerve sac and nerve roots in color, and red where the L5-S1 disc presses on the sac"
                 />
               </picture>
@@ -371,8 +388,8 @@ export function Story() {
           <div className="scene" ref={sceneRef}>
             <canvas ref={filmRef} role="img" aria-label="The spine from that MRI in 3D, turning and opening at L5-S1 to show the disc pressing on the S1 root" />
             <picture>
-              <source media="(max-width: 899px)" srcSet={asset("img/s/leg.webp")} />
-              <img ref={bodyRef} src={asset("img/leg.webp")} decoding="async" alt="Legs seen from behind with the S1 nerve in gold and its skin area shaded" />
+              <source media="(max-width: 899px)" srcSet={on && asset("img/s/leg.webp")} />
+              <img ref={bodyRef} src={on && asset("img/leg.webp")} decoding="async" alt="Legs seen from behind with the S1 nerve in gold and its skin area shaded" />
             </picture>
             <i className="fade" ref={fadeRef} />
           </div>
