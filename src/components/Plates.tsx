@@ -54,11 +54,10 @@ export function Plates() {
           <article key={p.id}>
             <button className={p.id === "symptoms" ? "thumb whole" : "thumb"} onClick={() => drag.current.moved || show(p)} aria-label={`Open ${p.name}`}
               onKeyDown={() => (drag.current.moved = false)}>
-              <img
+              <img loading="lazy"
                 ref={thumbRef(p.id)}
                 src={p.thumb}
                 alt={p.alt}
-                loading="lazy"
                 draggable={false}
               />
               {p.video && <span className="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" /></svg></span>}

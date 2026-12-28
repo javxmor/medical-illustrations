@@ -7,12 +7,12 @@ export function Behind() {
   return (
     <section className="behind" id="narrowed-canal" data-tone="green">
       <button onClick={() => show(behind)} aria-label={`Open the board: ${behind.name}`}>
-        <img ref={thumbRef(behind.id)} src={behind.image} width={2400} height={1800} loading="lazy" decoding="async" alt={behind.alt} />
+        <img loading="lazy" ref={thumbRef(behind.id)} src={behind.image} width={2400} height={1800} decoding="async" alt={behind.alt} />
       </button>
       <div>
         <h2>Pressed from behind.</h2>
         <p>{behind.text}</p>
-        <img src={behind.thumb} width={1080} height={1320} loading="lazy" decoding="async" alt="" />
+        <img loading="lazy" src={behind.thumb} width={1080} height={1320} decoding="async" alt="" />
         <small>{behind.source}</small>
       </div>
       {viewer}

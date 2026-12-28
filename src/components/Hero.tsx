@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./Btn";
-import { end, start } from "@/assets/injury";
+import { start } from "@/assets/injury";
 import { asset } from "@/lib/content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { loadFrames, loadOpening, type Opening } from "@/lib/opening";
 
-const PATIENCE = 8000; // ms: past this the finished picture takes over without the opening
 const pause = (ms: number) => new Promise<void>((ok) => window.setTimeout(ok, ms));
 const tell = (what: "settled" | "opened") => {
+  if (document.body.classList.contains(what)) return;
   document.body.classList.add(what);
   window.dispatchEvent(new Event(what));
 };
@@ -15,75 +15,65 @@ const tell = (what: "settled" | "opened") => {
 /** The first screen: the spine turns and opens on the injured disc, over a field of color. */
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [moving, setMoving] = useState(false);
   const [done, setDone] = useState(false);
-  const [picture, setPicture] = useState(end); // the small copy, until the sharp one is here
+  const [picture, setPicture] = useState<string>(); // the sharp last picture, once it is here
 
   useEffect(() => {
-    const small = innerWidth < 900, fade = small ? 0.15 : 0, tail = small ? "-s" : "";
-    let opening: Opening | null = null, gone = false;
+    const canvas = canvasRef.current!, small = innerWidth < 900, tail = small ? "-s" : "";
+    let opening: Opening | null = null, gone = false, asked = false;
 
-    const keep = (o: Opening) => {
-      if (gone) o.stop();
-      else opening = o;
-      return o;
-    };
-    const video = () => loadOpening(canvasRef.current!, videoRef.current!, asset(`film/opening${tail}.mp4`), fade).then(keep);
-    const frames = () => loadFrames(canvasRef.current!, asset(`film/film${tail}.bin`), [120, 36, 86], fade, 3200).then(keep);
-    const within = (ms: number, work: Promise<unknown>) => Promise.race([work, pause(ms).then(() => Promise.reject(new Error("late")))]);
-
-    // the video has the connection to itself; the rest of the pictures start when it is here, or when it will not come
+    // one thing at a time on the connection: the opening, its sharp last picture, then the rest of the page
     const sharpen = async () => {
-      tell("settled");
+      if (asked) return;
+      asked = true;
       const image = new Image(), url = asset(small ? "img/s/injury.webp" : "img/injury.webp");
-      for (const wait of [0, 4000, 12000]) {
+      for (const wait of [0, 4000, 12000, 30000]) {
         await pause(wait);
         image.src = url;
         // decoded before it takes over, so the change is not seen
-        if (await image.decode().then(() => true, () => false)) return setPicture(url);
+        const ok = await image.decode().then(() => true, () => false);
+        tell("settled");
+        if (ok) return setPicture(url);
       }
     };
-    const play = async () => {
+    const away = () => scrollY > innerHeight * 0.8;
+    const play = async (o: Opening) => {
+      opening = o;
       while (!gone && (document.hidden || !document.body.classList.contains("ready"))) await pause(50);
       await pause(350);
-      if (!gone) await within(6000, opening!.play(() => setMoving(true)));
+      if (!gone && !away()) await o.play(() => setMoving(true));
     };
     const run = async () => {
       if (!prefersReducedMotion()) {
         try {
-          await within(PATIENCE, video().catch(frames));
-          void sharpen();
-          await play().catch(async () => {
-            opening?.stop();
-            await within(PATIENCE, frames());
-            await play();
-          });
+          await loadOpening(canvas, asset(`film/opening${tail}.clip`), sharpen).then(play);
         } catch {
-          /* the finished picture takes over */
+          opening?.stop();
+          if (!gone) await loadFrames(canvas, asset(`film/film${tail}`), [120, 36, 86], 3200).then(play);
         }
       }
       if (gone) return;
-      gone = true;
-      if (!document.body.classList.contains("settled")) void sharpen();
+      void sharpen();
       setDone(true);
       tell("opened");
-      window.setTimeout(() => opening?.stop(), 1000);
     };
     void run();
+    // nothing arrives: the page goes on without the opening
+    const late = window.setTimeout(() => !opening && void sharpen(), 12000);
     return () => {
       gone = true;
+      clearTimeout(late);
       opening?.stop();
     };
   }, []);
 
   return (
-    <section className="hero" id="top" data-tone="sky" data-moving={moving} data-done={done}>
+    <section className="hero" id="top" data-tone="sky" data-moving={moving} data-done={done && !!picture}>
       <div className="art">
         <img className="start" src={start} decoding="sync" alt="" />
-        <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         <canvas ref={canvasRef} aria-hidden="true" />
-        <img src={picture} decoding="sync" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
+        <img className="end" src={picture} decoding="sync" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
         <span className="tag disc">L5-S1 disc</span>
         <span className="tag root">S1 nerve root</span>
       </div>
