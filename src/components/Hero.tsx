@@ -1,58 +1,63 @@
 import { useEffect, useRef, useState } from "react";
 import { Btn } from "./Btn";
 import { asset } from "@/lib/content";
-import { createFrames } from "@/lib/frames";
-import { clamp, prefersReducedMotion, seg } from "@/lib/motion";
+import { prefersReducedMotion } from "@/lib/motion";
+import { loadOpening, type Opening } from "@/lib/opening";
 
-/** Part of the film that opens the page: the spine stands, turns and opens on the injured disc. */
-const FIRST = 36, LAST = 86;
-const PLAY = 3200; // ms
-const PATIENCE = 2600; // ms to wait for the film to arrive before playing what there is
+const PATIENCE = 7000; // ms: past this, or if the video cannot play, the finished picture shows right away
 
-/** The first screen: the injury itself, in 3D, over a field of color. */
+/** The first screen: the spine turns and opens on the injured disc, over a field of color. */
 export function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const [done, setDone] = useState(prefersReducedMotion);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    const canvas = canvasRef.current!, ctx = canvas.getContext("2d")!;
-    const folder = innerWidth < 900 ? "film/s" : "film";
-    const urls = Array.from({ length: LAST - FIRST + 1 }, (_, i) => asset(`${folder}/${String(FIRST + i).padStart(3, "0")}.webp`));
-    const frames = createFrames(urls, () => undefined);
-    let raf = 0, start = 0, shown: unknown = null;
-    const born = performance.now();
-    const tick = (now: number) => {
-      if (!start && document.body.classList.contains("ready") && (frames.complete() || now - born > PATIENCE)) start = now + 250;
-      const t = start ? clamp((now - start) / PLAY, 0, 1) : 0;
-      const im = frames.at(Math.round(seg(t, 0, 1) * (LAST - FIRST)));
-      if (im && im !== shown) {
-        shown = im;
-        const n = frames.width(im);
-        if (canvas.width !== n) canvas.width = canvas.height = n;
-        ctx.globalCompositeOperation = "copy";
-        ctx.drawImage(im, 0, 0);
-      }
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else {
-        setDone(true);
-        frames.stop();
-      }
+    // the rest of the page starts its own downloads once the opening is over
+    if (done) {
+      document.body.classList.add("opened");
+      window.dispatchEvent(new Event("opened"));
+      return;
+    }
+    let opening: Opening | null = null, gone = false, poll = 0;
+    const finish = () => {
+      if (gone) return;
+      gone = true;
+      clearTimeout(limit);
+      clearInterval(poll);
+      // the sharp picture is decoded before it takes over, so the change does not skip
+      imageRef.current!.decode().catch(() => undefined).then(() => setDone(true));
     };
-    raf = requestAnimationFrame(tick);
+    const limit = window.setTimeout(finish, PATIENCE);
+    const small = innerWidth < 900;
+    loadOpening(canvasRef.current!, videoRef.current!, asset(`film/opening${small ? "-s" : ""}.mp4`), small ? 0.15 : 0).then((o) => {
+      if (gone) return o.stop();
+      opening = o;
+      imageRef.current!.decode().catch(() => undefined);
+      poll = window.setInterval(() => {
+        if (!document.body.classList.contains("ready")) return;
+        clearInterval(poll);
+        clearTimeout(limit);
+        poll = window.setTimeout(() => o.play().then(finish, finish), 350);
+      }, 50);
+    }, finish);
     return () => {
-      cancelAnimationFrame(raf);
-      frames.stop();
+      gone = true;
+      clearTimeout(limit);
+      clearInterval(poll);
+      opening?.stop();
     };
-  }, []);
+  }, [done]);
 
   return (
     <section className="hero" id="top" data-tone="sky" data-done={done}>
       <div className="art">
+        <video ref={videoRef} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} />
         <canvas ref={canvasRef} aria-hidden="true" />
         <picture>
           <source media="(max-width: 899px)" srcSet={asset("img/s/injury.webp")} />
-          <img src={asset("img/injury.webp")} decoding="async" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
+          <img ref={imageRef} src={asset("img/injury.webp")} decoding="async" alt="A lumbar spine in 3D, opened at L5-S1: the disc pushes back and presses on the S1 nerve root, in red" />
         </picture>
         <span className="tag disc">L5-S1 disc</span>
         <span className="tag root">S1 nerve root</span>

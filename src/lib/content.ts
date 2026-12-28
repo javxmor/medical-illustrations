@@ -60,21 +60,6 @@ export const plates: Plate[] = [
     ...plate("cross-section-disc"),
   },
   {
-    id: "narrowed-canal",
-    name: "Narrowed canal",
-    text: "Thick ligaments squeezing the nerve sac from behind, a cause that a side view can miss.",
-    source: idc("AP-E7LJ"),
-    alt: "Cross-section of a lumbar MRI in color, with a close-up of the ligaments narrowing the nerve sac from behind at L4-L5",
-    ...plate("cross-section-ligament"),
-    label: "L4-L5",
-    second: {
-      label: "L3-L4",
-      image: asset("plates/cross-section-ligament-l3.webp"),
-      alt: "The same kind of narrowing in another public MRI, at L3-L4",
-      source: idc("MSB-05206"),
-    },
-  },
-  {
     id: "symptoms",
     name: "MRI to symptoms",
     text: "Links the disc to the nerve it reaches, where that nerve is felt, and what the records say.",
@@ -84,6 +69,23 @@ export const plates: Plate[] = [
     ...plate("symptoms"),
   },
 ];
+
+/** Shown whole in a section of its own; the viewer also holds a second case. */
+export const behind: Plate = {
+  id: "narrowed-canal",
+  name: "Narrowed canal",
+  text: "Thick ligaments close in on the nerve sac from both sides, a cause that a side view can miss. The cross-section shows it at a glance.",
+  source: idc("AP-E7LJ"),
+  alt: "Cross-section of a lumbar MRI in color, with a close-up of the ligaments narrowing the nerve sac from behind at L4-L5",
+  ...plate("cross-section-ligament"),
+  label: "L4-L5",
+  second: {
+    label: "L3-L4",
+    image: asset("plates/cross-section-ligament-l3.webp"),
+    alt: "The same kind of narrowing in another public MRI, at L3-L4",
+    source: idc("MSB-05206"),
+  },
+};
 
 export type Case = Plate & { level: string; finding: string; crop: string };
 

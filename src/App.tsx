@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { Hero } from "@/components/Hero";
 import { Story } from "@/components/Story";
 import { Board } from "@/components/Board";
+import { Behind } from "@/components/Behind";
 import { Cases } from "@/components/Cases";
 import { Plates } from "@/components/Plates";
 import { Contact, Faq, Footer, Method, Privacy } from "@/components/Sections";
@@ -17,6 +18,7 @@ export default function App() {
         <Story />
         <Board />
         <Plates />
+        <Behind />
         <Cases />
         <Process />
         <Method />
