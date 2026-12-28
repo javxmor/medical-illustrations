@@ -10,7 +10,6 @@ let decode = () => undefined as void;
 
 /** Light video: color on the left half, transparency on the right. */
 async function fromClip(url: string) {
-  if (typeof VideoDecoder !== "function") throw new Error("no decoder");
   let clip: Clip | null = null, busy = false;
   let fail = (_: unknown) => undefined as void;
   const broken = new Promise<never>((_, no) => (fail = no));
@@ -86,8 +85,13 @@ function fromPack(url: string) {
   });
 }
 
+async function start(base: string) {
+  if (typeof VideoDecoder === "function") await fromClip(`${base}.clip`).catch(() => undefined);
+  fromPack(`${base}.bin`);
+}
+
 self.onmessage = ({ data }: MessageEvent<{ url?: string; wanted?: number[] }>) => {
-  if (data.url) fromClip(`${data.url}.clip`).catch(() => fromPack(`${data.url}.bin`));
+  if (data.url) void start(data.url);
   if (data.wanted) {
     wanted = data.wanted;
     decode();
