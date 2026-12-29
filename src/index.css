@@ -252,6 +252,23 @@ h1>span:nth-child(2)>span{transition-delay:.08s}h1>span:nth-child(3)>span{transi
 ::view-transition-group(plate){animation-duration:.6s;animation-timing-function:cubic-bezier(.3,0,.1,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 
+/* the patient: two films, from edge to edge */
+.feels{padding:clamp(80px,12svh,150px) 0 clamp(36px,6svh,72px)}
+.feels-text{display:grid;grid-template-columns:auto minmax(0,24em);justify-content:space-between;align-items:end;gap:24px clamp(28px,5vw,96px);padding:0 var(--gut) clamp(36px,7svh,80px)}
+.feels p{font-size:20px;line-height:1.5;color:var(--soft)}
+.feels figure{position:relative;margin:0 0 clamp(28px,6svh,72px)}
+/* the film's own sky is the section's, so it has no edges on the page */
+.feels video{width:100%;height:auto;max-height:100svh;object-fit:contain;object-position:100% 50%;background:var(--field)}
+.feels button{position:absolute;right:var(--gut);bottom:clamp(8px,2vw,28px);height:44px;padding:0;border:0;background:none;color:inherit;font:600 16px/1 Archivo,sans-serif;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+.feels small{display:block;max-width:64em;padding:0 var(--gut)}
+@media(max-width:899px){
+  .feels-text{grid-template-columns:minmax(0,1fr);padding-bottom:36px}
+  .feels p{font-size:17px}
+  .feels video{max-height:none}
+  .feels figure{margin-bottom:64px}
+  .feels button{right:20px;bottom:-32px}
+}
+
 /* cases: strips that open under the pointer */
 .behind{display:grid;grid-template-columns:auto minmax(280px,1fr);align-items:end;gap:clamp(28px,3.4vw,64px);padding:clamp(28px,5svh,56px) var(--gut) clamp(28px,5svh,56px) clamp(12px,1.6vw,28px)}
 .behind button{all:unset;display:block;cursor:zoom-in;width:min(66vw,calc(90svh*4/3));box-shadow:0 40px 70px -34px rgba(10,60,50,.6)}
