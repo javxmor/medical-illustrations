@@ -91,8 +91,8 @@ export function Feels() {
         <Walk key={f.name} {...f} turn={loaded >= i} onLoaded={() => setLoaded((n) => Math.max(n, i + 1))} />
       ))}
       <small>
-        Sample animations. Injured discs follow public MRIs: SPIDER study 44 and NCI Imaging Data Commons MSB-03406, CC
-        BY 4.0. The healthy discs, the person and the symptoms are illustrative, not from a real patient. 3D anatomy:
+        Sample animations. Injured discs follow public MRIs: SPIDER studies 44 and 10 and NCI Imaging Data Commons
+        MSB-03406, CC BY 4.0. The healthy discs, the person and the symptoms are illustrative, not from a real patient. 3D anatomy:
         Z-Anatomy, CC BY-SA 4.0.
       </small>
     </section>
