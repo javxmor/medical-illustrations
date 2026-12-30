@@ -97,6 +97,11 @@ export const feels: Feel[] = [
     alt: "Animation: a patient walks while the L5-S1 disc pushes out and traps the left S1 nerve; pain runs from the low back to the foot at every step, and the foot starts to fail",
   },
   {
+    name: "Low back, both legs",
+    film: asset("film/sac"),
+    alt: "Animation: a patient walks while the L3-L4 disc pushes in and flattens the thecal sac; pain runs down both legs at every step, until the patient stops and leans on the thighs",
+  },
+  {
     name: "Neck",
     film: asset("film/cord"),
     alt: "Animation: a patient walks holding a cup while the C5-C6 disc pushes out and presses the spinal cord; the hand drops the cup, then the walk becomes unsteady",
