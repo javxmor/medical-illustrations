@@ -156,7 +156,7 @@ export const questions: [string, string][] = [
     "Our software draws them from your client's MRI. We check every exhibit against the MRI and the radiologist's report before you receive the proof.",
   ],
   [
-    "What kind of AI do you use?",
+    "What kind of neural networks do you use?",
     "We use trained, non-generative neural networks that run locally, on our own workstation. They outline the anatomy on your client's scan and never create or alter the MRI. The findings come from the radiologist's report, and we check every exhibit.",
   ],
   [
@@ -165,7 +165,7 @@ export const questions: [string, string][] = [
   ],
   [
     "How do you protect my client's records?",
-    "Your client's study is processed on one local workstation, with identifiers removed on arrival. Nothing goes to a cloud service or an outside AI tool. We offer a Business Associate Agreement and can show your IT team the full data path on a live call, using public sample scans.",
+    "Your client's study is processed on one local workstation, with identifiers removed on arrival. Nothing goes to a cloud service or an outside processing tool. We offer a Business Associate Agreement and can show your IT team the full data path on a live call, using public sample scans.",
   ],
   [
     "Can we print it with our usual vendor?",
