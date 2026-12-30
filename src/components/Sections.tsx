@@ -25,8 +25,8 @@ export function Method() {
           <div>
             <h3>A published, peer-reviewed method</h3>
             <p>
-              The AI models that outline the spine are built on nnU-Net, published in Nature Methods. They trace what is
-              on the scan. They never generate an image.
+              The non-generative neural networks that outline the spine are built on nnU-Net, published in Nature Methods.
+              They trace what is on the scan. They never generate an image.
             </p>
             <Cite paper={method} />
           </div>
@@ -73,7 +73,7 @@ export function Privacy() {
         <div className="cols">
           <p>
             Identifiers are removed on arrival. Drawing, review and export all happen offline, on that one machine. No
-            cloud storage, no outside AI service and no subcontractor receives your client's images.
+            cloud storage, no outside processing service and no subcontractor receives your client's images.
           </p>
           <p>
             We offer a Business Associate Agreement to every firm, and we will walk your IT team through the data path on
